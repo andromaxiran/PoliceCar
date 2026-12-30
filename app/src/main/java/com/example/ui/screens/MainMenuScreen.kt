@@ -12,10 +12,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -42,6 +44,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -138,17 +141,38 @@ fun MainMenuScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Column {
-                        Text(
-                            text = stringResource(R.string.app_name),
-                            style = MaterialTheme.typography.displayMedium,
-                            color = TextPrimary,
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        val avatarPreview = if (LocalInspectionMode.current) {
+                            painterResource(R.drawable.img_officer_avatar_1798653031351)
+                        } else {
+                            null
+                        }
+                        AsyncImage(
+                            model = R.drawable.img_officer_avatar_1798653031351,
+                            contentDescription = "سروان کیانی",
+                            placeholder = avatarPreview,
+                            error = avatarPreview,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .size(52.dp)
+                                .clip(CircleShape)
+                                .border(2.dp, PersianGold, CircleShape),
                         )
-                        Text(
-                            text = "دستگیری‌ها: ${formatPersianNumber(snapshot.profile.totalArrests)}  •  مرحله ${formatPersianNumber(nextMissionNum)} از ۳۰",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = ElectricCyan,
-                        )
+                        Column {
+                            Text(
+                                text = stringResource(R.string.app_name),
+                                style = MaterialTheme.typography.displayMedium,
+                                color = TextPrimary,
+                            )
+                            Text(
+                                text = "دستگیری‌ها: ${formatPersianNumber(snapshot.profile.totalArrests)}  •  مرحله ${formatPersianNumber(nextMissionNum)} از ۳۰",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = ElectricCyan,
+                            )
+                        }
                     }
                     CoinBadge(coins = snapshot.profile.coins)
                 }

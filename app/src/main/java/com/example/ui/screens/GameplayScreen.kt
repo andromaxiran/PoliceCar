@@ -62,8 +62,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalInspectionMode
@@ -87,6 +90,8 @@ import com.example.game.ChaseGLSurface
 import com.example.game.ChaseHudState
 import com.example.game.ChasePhase
 import com.example.game.ChaseSimulation
+import com.example.game.RadarBlip
+import com.example.game.RadarBlipKind
 import com.example.ui.components.formatPersianNumber
 import com.example.ui.theme.DividerGlow
 import com.example.ui.theme.ElectricCyan
@@ -273,91 +278,127 @@ fun GameplayScreen(
                     }
                 }
 
-                // Distance + Speed Pill
+                // Arcade Dial Speedometer + Distance & Score Pill
                 Surface(
                     shape = RoundedCornerShape(14.dp),
-                    color = MidnightAsphalt.copy(alpha = 0.82f),
-                    modifier = Modifier.border(1.dp, ElectricCyan.copy(alpha = 0.6f), RoundedCornerShape(14.dp)),
+                    color = MidnightAsphalt.copy(alpha = 0.86f),
+                    modifier = Modifier.border(1.dp, ElectricCyan.copy(alpha = 0.65f), RoundedCornerShape(14.dp)),
                 ) {
-                    Column(
-                        horizontalAlignment = Alignment.End,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                    ) {
-                        Text(
-                            text = "${formatPersianNumber(hud.speedKmh)} ${stringResource(R.string.hud_speed_unit)}",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = ElectricCyan,
-                            fontWeight = FontWeight.Bold,
-                        )
-                        Text(
-                            text = "فاصله: ${formatPersianNumber(hud.distanceMeters)} متر",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = TextSecondary,
-                        )
-                    }
-                }
-            }
-
-            // Suspect HP Bar
-            Surface(
-                shape = RoundedCornerShape(12.dp),
-                color = MidnightAsphalt.copy(alpha = 0.78f),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .border(1.dp, SirenRed.copy(alpha = 0.55f), RoundedCornerShape(12.dp)),
-            ) {
-                Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                     ) {
-                        Text(
-                            text = "تعقیب: ${mission.suspectNameFa} (${mission.criminalCarNameFa})",
-                            style = MaterialTheme.typography.labelLarge,
-                            color = TextPrimary,
-                        )
-                        Text(
-                            text = "${formatPersianNumber((hud.suspectHpFraction * 100).toInt())}٪",
-                            style = MaterialTheme.typography.labelLarge,
-                            color = SirenRed,
-                        )
+                        SpeedometerDial(speedKmh = hud.speedKmh, nitroActive = hud.nitroActive)
+                        Column(horizontalAlignment = Alignment.End) {
+                            Text(
+                                text = "فاصله: ${formatPersianNumber(hud.distanceMeters)} م",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = TextPrimary,
+                                fontWeight = FontWeight.Bold,
+                            )
+                            Text(
+                                text = "امتیاز: ${formatPersianNumber(hud.score)}",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = PersianGold,
+                            )
+                        }
                     }
-                    Spacer(Modifier.height(4.dp))
-                    LinearProgressIndicator(
-                        progress = { hud.suspectHpFraction },
-                        color = SirenRed,
-                        trackColor = ElevatedCard,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(10.dp)
-                            .clip(RoundedCornerShape(5.dp)),
-                    )
                 }
             }
 
-            // Humorous Persian Radio Dialogue Bubble
-            AnimatedVisibility(
-                visible = hud.activeDialogue != null,
-                enter = fadeIn(),
-                exit = fadeOut(),
+            // Suspect HP Bar + Live Mini-Radar Row
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.Top,
             ) {
-                hud.activeDialogue?.let { cue ->
+                PursuitMiniRadar(
+                    playerLaneNorm = hud.playerLaneNorm,
+                    blips = hud.radarBlips,
+                    modifier = Modifier.size(width = 58.dp, height = 96.dp),
+                )
+
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
                     Surface(
-                        shape = RoundedCornerShape(14.dp),
-                        color = ElevatedCard.copy(alpha = 0.92f),
+                        shape = RoundedCornerShape(12.dp),
+                        color = MidnightAsphalt.copy(alpha = 0.82f),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .border(1.dp, PersianGold.copy(alpha = 0.65f), RoundedCornerShape(14.dp)),
+                            .border(1.dp, SirenRed.copy(alpha = 0.55f), RoundedCornerShape(12.dp)),
                     ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Icon(Icons.Filled.Campaign, contentDescription = null, tint = PersianGold, modifier = Modifier.size(22.dp))
-                            Spacer(Modifier.width(10.dp))
-                            Column {
-                                Text(cue.speaker.titleFa, style = MaterialTheme.typography.labelSmall, color = ElectricCyan)
-                                Text(cue.textFa, style = MaterialTheme.typography.bodyMedium, color = TextPrimary, fontWeight = FontWeight.Bold)
+                        Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                            ) {
+                                Text(
+                                    text = "تعقیب: ${mission.suspectNameFa} (${mission.criminalCarNameFa})",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = TextPrimary,
+                                )
+                                Text(
+                                    text = "${formatPersianNumber((hud.suspectHpFraction * 100).toInt())}٪",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = SirenRed,
+                                )
+                            }
+                            Spacer(Modifier.height(4.dp))
+                            LinearProgressIndicator(
+                                progress = { hud.suspectHpFraction },
+                                color = SirenRed,
+                                trackColor = ElevatedCard,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(10.dp)
+                                    .clip(RoundedCornerShape(5.dp)),
+                            )
+                        }
+                    }
+
+                    // Humorous Persian Radio Dialogue Bubble with Cartoon Officer Avatar
+                    AnimatedVisibility(
+                        visible = hud.activeDialogue != null,
+                        enter = fadeIn(),
+                        exit = fadeOut(),
+                    ) {
+                        hud.activeDialogue?.let { cue ->
+                            val avatarPreview = if (LocalInspectionMode.current) {
+                                painterResource(R.drawable.img_officer_avatar_1798653031351)
+                            } else {
+                                null
+                            }
+                            Surface(
+                                shape = RoundedCornerShape(14.dp),
+                                color = ElevatedCard.copy(alpha = 0.94f),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .border(1.dp, PersianGold.copy(alpha = 0.7f), RoundedCornerShape(14.dp)),
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    AsyncImage(
+                                        model = R.drawable.img_officer_avatar_1798653031351,
+                                        contentDescription = cue.speaker.titleFa,
+                                        placeholder = avatarPreview,
+                                        error = avatarPreview,
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier
+                                            .size(38.dp)
+                                            .clip(CircleShape)
+                                            .border(1.5.dp, ElectricCyan, CircleShape),
+                                    )
+                                    Spacer(Modifier.width(10.dp))
+                                    Column {
+                                        Text(cue.speaker.titleFa, style = MaterialTheme.typography.labelSmall, color = ElectricCyan)
+                                        Text(cue.textFa, style = MaterialTheme.typography.bodyMedium, color = TextPrimary, fontWeight = FontWeight.Bold)
+                                    }
+                                }
                             }
                         }
                     }
@@ -757,3 +798,96 @@ private fun OverlayModalCard(
         }
     }
 }
+
+@Composable
+private fun SpeedometerDial(speedKmh: Int, nitroActive: Boolean) {
+    val speedFrac = (speedKmh / 300f).coerceIn(0f, 1f)
+    val arcColor = when {
+        nitroActive -> SirenRed
+        speedKmh >= 200 -> PersianGold
+        else -> ElectricCyan
+    }
+    Box(
+        modifier = Modifier.size(46.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val stroke = Stroke(width = 5f, cap = StrokeCap.Round)
+            drawArc(
+                color = DividerGlow.copy(alpha = 0.5f),
+                startAngle = 135f,
+                sweepAngle = 270f,
+                useCenter = false,
+                style = stroke,
+            )
+            drawArc(
+                color = arcColor,
+                startAngle = 135f,
+                sweepAngle = 270f * speedFrac,
+                useCenter = false,
+                style = stroke,
+            )
+        }
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                text = formatPersianNumber(speedKmh),
+                style = MaterialTheme.typography.labelMedium,
+                color = arcColor,
+                fontWeight = FontWeight.Bold,
+            )
+        }
+    }
+}
+
+@Composable
+private fun PursuitMiniRadar(
+    playerLaneNorm: Float,
+    blips: List<RadarBlip>,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        shape = RoundedCornerShape(12.dp),
+        color = MidnightAsphalt.copy(alpha = 0.84f),
+        modifier = modifier.border(1.dp, PoliceBlue.copy(alpha = 0.7f), RoundedCornerShape(12.dp)),
+    ) {
+        Canvas(modifier = Modifier.fillMaxSize().padding(6.dp)) {
+            val w = size.width
+            val h = size.height
+            // Highway lane guide lines
+            for (f in floatArrayOf(0.25f, 0.5f, 0.75f)) {
+                drawLine(
+                    color = DividerGlow.copy(alpha = 0.45f),
+                    start = Offset(w * f, 0f),
+                    end = Offset(w * f, h),
+                    strokeWidth = 1.5f,
+                )
+            }
+            // Note: +X is screen-left in 3D view, so screenX = (1 - laneNorm) * 0.5 * w
+            blips.forEach { b ->
+                val bx = ((1f - b.laneNorm) * 0.5f).coerceIn(0.08f, 0.92f) * w
+                val by = (1f - b.distNorm).coerceIn(0.08f, 0.92f) * h
+                when (b.kind) {
+                    RadarBlipKind.SUSPECT -> {
+                        drawCircle(SirenRed, radius = 5.5f, center = Offset(bx, by))
+                        drawCircle(Color.White, radius = 2.2f, center = Offset(bx, by))
+                    }
+                    RadarBlipKind.OBSTACLE -> {
+                        drawRect(
+                            color = SunsetOrange,
+                            topLeft = Offset(bx - 3.5f, by - 3.5f),
+                            size = Size(7f, 7f),
+                        )
+                    }
+                    RadarBlipKind.TRAFFIC -> {
+                        drawCircle(TextSecondary.copy(alpha = 0.75f), radius = 3.0f, center = Offset(bx, by))
+                    }
+                }
+            }
+            // Player police dot at bottom
+            val px = ((1f - playerLaneNorm) * 0.5f).coerceIn(0.1f, 0.9f) * w
+            drawCircle(ElectricCyan, radius = 5.5f, center = Offset(px, h * 0.90f))
+            drawCircle(Color.White, radius = 2.2f, center = Offset(px, h * 0.90f))
+        }
+    }
+}
+

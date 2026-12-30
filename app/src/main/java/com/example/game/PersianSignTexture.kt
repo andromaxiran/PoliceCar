@@ -4,52 +4,71 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.RectF
+import android.graphics.Shader
 import android.opengl.GLES20
 import android.opengl.GLUtils
 import androidx.core.content.res.ResourcesCompat
 import com.example.R
 
 object PersianSignTexture {
-    fun createHighwaySignTexture(context: Context, signText: String): Int {
-        val width = 512
-        val height = 160
+    fun createHighwaySignTextures(context: Context, signTexts: List<String>): IntArray {
+        val list = if (signTexts.isEmpty()) listOf("ایران • بزرگراه") else signTexts
+        return IntArray(list.size) { index ->
+            createHighwaySignTexture(
+                context = context,
+                signText = list[index],
+                isWarningStyle = index == 3,
+            )
+        }
+    }
+
+    fun createHighwaySignTexture(
+        context: Context,
+        signText: String,
+        isWarningStyle: Boolean = false,
+    ): Int {
+        val width = 640
+        val height = 180
         val bmp = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bmp)
 
-        // Authentic Iranian green highway sign
+        val topColor = if (isWarningStyle) Color.rgb(18, 62, 128) else Color.rgb(10, 108, 62)
+        val botColor = if (isWarningStyle) Color.rgb(10, 38, 86) else Color.rgb(7, 74, 42)
         val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.rgb(12, 92, 54)
+            shader = LinearGradient(0f, 0f, 0f, height.toFloat(), topColor, botColor, Shader.TileMode.CLAMP)
         }
-        canvas.drawRoundRect(RectF(4f, 4f, width - 4f, height - 4f), 16f, 16f, bgPaint)
+        canvas.drawRoundRect(RectF(4f, 4f, width - 4f, height - 4f), 18f, 18f, bgPaint)
 
         val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.WHITE
+            color = if (isWarningStyle) Color.rgb(255, 208, 56) else Color.WHITE
             style = Paint.Style.STROKE
             strokeWidth = 6f
         }
-        canvas.drawRoundRect(RectF(10f, 10f, width - 10f, height - 10f), 12f, 12f, borderPaint)
+        canvas.drawRoundRect(RectF(12f, 12f, width - 12f, height - 12f), 14f, 14f, borderPaint)
 
         val typeface = ResourcesCompat.getFont(context, R.font.vazirmatn)
         val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.WHITE
-            textSize = 42f
+            textSize = 36f
             textAlign = Paint.Align.CENTER
             this.typeface = typeface
             isFakeBoldText = true
+            setShadowLayer(4f, 0f, 2f, Color.argb(160, 0, 0, 0))
         }
         val fm = textPaint.fontMetrics
-        val centerY = height * 0.52f - (fm.ascent + fm.descent) * 0.5f
+        val centerY = height * 0.48f - (fm.ascent + fm.descent) * 0.5f
         canvas.drawText(signText, width * 0.5f, centerY, textPaint)
 
-        // Subtle downward highway lane arrows
         val arrowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.rgb(255, 210, 60)
-            textSize = 26f
+            color = Color.rgb(255, 214, 64)
+            textSize = 24f
             textAlign = Paint.Align.CENTER
+            isFakeBoldText = true
         }
-        canvas.drawText("▼            ▼            ▼", width * 0.5f, height - 20f, arrowPaint)
+        canvas.drawText("▼           ▼           ▼           ▼", width * 0.5f, height - 22f, arrowPaint)
 
         val texIds = IntArray(1)
         GLES20.glGenTextures(1, texIds, 0)

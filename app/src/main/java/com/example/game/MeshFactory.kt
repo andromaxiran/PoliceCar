@@ -1,5 +1,6 @@
 package com.example.game
 
+import com.example.data.model.CivilianCarType
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.nio.FloatBuffer
@@ -17,85 +18,29 @@ class ColorMesh(val floatBuffer: FloatBuffer, val vertexCount: Int) {
 }
 
 class MeshBuilder {
-    private val data = ArrayList<Float>(2048)
+    private val data = ArrayList<Float>(4096)
 
     fun addBox(
-        cx: Float,
-        cy: Float,
-        cz: Float,
-        sx: Float,
-        sy: Float,
-        sz: Float,
-        r: Float,
-        g: Float,
-        b: Float,
+        cx: Float, cy: Float, cz: Float,
+        sx: Float, sy: Float, sz: Float,
+        r: Float, g: Float, b: Float,
     ) {
         val hx = sx * 0.5f
         val hy = sy * 0.5f
         val hz = sz * 0.5f
 
-        // Top (+Y)
-        addQuad(
-            cx - hx, cy + hy, cz - hz,
-            cx + hx, cy + hy, cz - hz,
-            cx + hx, cy + hy, cz + hz,
-            cx - hx, cy + hy, cz + hz,
-            0f, 1f, 0f, r * 1.08f, g * 1.08f, b * 1.08f,
-        )
-        // Bottom (-Y)
-        addQuad(
-            cx - hx, cy - hy, cz + hz,
-            cx + hx, cy - hy, cz + hz,
-            cx + hx, cy - hy, cz - hz,
-            cx - hx, cy - hy, cz - hz,
-            0f, -1f, 0f, r * 0.55f, g * 0.55f, b * 0.55f,
-        )
-        // Front (+Z)
-        addQuad(
-            cx - hx, cy - hy, cz + hz,
-            cx - hx, cy + hy, cz + hz,
-            cx + hx, cy + hy, cz + hz,
-            cx + hx, cy - hy, cz + hz,
-            0f, 0f, 1f, r * 0.94f, g * 0.94f, b * 0.94f,
-        )
-        // Back (-Z)
-        addQuad(
-            cx + hx, cy - hy, cz - hz,
-            cx + hx, cy + hy, cz - hz,
-            cx - hx, cy + hy, cz - hz,
-            cx - hx, cy - hy, cz - hz,
-            0f, 0f, -1f, r * 0.88f, g * 0.88f, b * 0.88f,
-        )
-        // Left (-X)
-        addQuad(
-            cx - hx, cy - hy, cz - hz,
-            cx - hx, cy + hy, cz - hz,
-            cx - hx, cy + hy, cz + hz,
-            cx - hx, cy - hy, cz + hz,
-            -1f, 0f, 0f, r * 0.80f, g * 0.80f, b * 0.80f,
-        )
-        // Right (+X)
-        addQuad(
-            cx + hx, cy - hy, cz + hz,
-            cx + hx, cy + hy, cz + hz,
-            cx + hx, cy + hy, cz - hz,
-            cx + hx, cy - hy, cz - hz,
-            1f, 0f, 0f, r * 0.84f, g * 0.84f, b * 0.84f,
-        )
+        addQuad(cx - hx, cy + hy, cz - hz, cx + hx, cy + hy, cz - hz, cx + hx, cy + hy, cz + hz, cx - hx, cy + hy, cz + hz, 0f, 1f, 0f, r * 1.08f, g * 1.08f, b * 1.08f)
+        addQuad(cx - hx, cy - hy, cz + hz, cx + hx, cy - hy, cz + hz, cx + hx, cy - hy, cz - hz, cx - hx, cy - hy, cz - hz, 0f, -1f, 0f, r * 0.55f, g * 0.55f, b * 0.55f)
+        addQuad(cx - hx, cy - hy, cz + hz, cx - hx, cy + hy, cz + hz, cx + hx, cy + hy, cz + hz, cx + hx, cy - hy, cz + hz, 0f, 0f, 1f, r * 0.94f, g * 0.94f, b * 0.94f)
+        addQuad(cx + hx, cy - hy, cz - hz, cx + hx, cy + hy, cz - hz, cx - hx, cy + hy, cz - hz, cx - hx, cy - hy, cz - hz, 0f, 0f, -1f, r * 0.88f, g * 0.88f, b * 0.88f)
+        addQuad(cx - hx, cy - hy, cz - hz, cx - hx, cy + hy, cz - hz, cx - hx, cy + hy, cz + hz, cx - hx, cy - hy, cz + hz, -1f, 0f, 0f, r * 0.80f, g * 0.80f, b * 0.80f)
+        addQuad(cx + hx, cy - hy, cz + hz, cx + hx, cy + hy, cz + hz, cx + hx, cy + hy, cz - hz, cx + hx, cy - hy, cz - hz, 1f, 0f, 0f, r * 0.84f, g * 0.84f, b * 0.84f)
     }
 
     fun addSlopedBox(
-        cx: Float,
-        cy: Float,
-        cz: Float,
-        sxBottom: Float,
-        sxTop: Float,
-        sy: Float,
-        szBottom: Float,
-        szTop: Float,
-        r: Float,
-        g: Float,
-        b: Float,
+        cx: Float, cy: Float, cz: Float,
+        sxBottom: Float, sxTop: Float, sy: Float, szBottom: Float, szTop: Float,
+        r: Float, g: Float, b: Float,
     ) {
         val hxb = sxBottom * 0.5f
         val hxt = sxTop * 0.5f
@@ -103,62 +48,50 @@ class MeshBuilder {
         val hzb = szBottom * 0.5f
         val hzt = szTop * 0.5f
 
-        // Top
-        addQuad(
-            cx - hxt, cy + hy, cz - hzt,
-            cx + hxt, cy + hy, cz - hzt,
-            cx + hxt, cy + hy, cz + hzt,
-            cx - hxt, cy + hy, cz + hzt,
-            0f, 1f, 0f, r, g, b,
-        )
-        // Front slope (+Z)
-        addQuad(
-            cx - hxb, cy - hy, cz + hzb,
-            cx - hxt, cy + hy, cz + hzt,
-            cx + hxt, cy + hy, cz + hzt,
-            cx + hxb, cy - hy, cz + hzb,
-            0f, 0.45f, 0.89f, r * 0.92f, g * 0.92f, b * 0.92f,
-        )
-        // Rear slope (-Z)
-        addQuad(
-            cx + hxb, cy - hy, cz - hzb,
-            cx + hxt, cy + hy, cz - hzt,
-            cx - hxt, cy + hy, cz - hzt,
-            cx - hxb, cy - hy, cz - hzb,
-            0f, 0.55f, -0.83f, r * 0.85f, g * 0.85f, b * 0.85f,
-        )
-        // Left (-X)
-        addQuad(
-            cx - hxb, cy - hy, cz - hzb,
-            cx - hxt, cy + hy, cz - hzt,
-            cx - hxt, cy + hy, cz + hzt,
-            cx - hxb, cy - hy, cz + hzb,
-            -0.9f, 0.3f, 0f, r * 0.76f, g * 0.76f, b * 0.76f,
-        )
-        // Right (+X)
-        addQuad(
-            cx + hxb, cy - hy, cz + hzb,
-            cx + hxt, cy + hy, cz + hzt,
-            cx + hxt, cy + hy, cz - hzt,
-            cx + hxb, cy - hy, cz - hzb,
-            0.9f, 0.3f, 0f, r * 0.80f, g * 0.80f, b * 0.80f,
-        )
+        addQuad(cx - hxt, cy + hy, cz - hzt, cx + hxt, cy + hy, cz - hzt, cx + hxt, cy + hy, cz + hzt, cx - hxt, cy + hy, cz + hzt, 0f, 1f, 0f, r, g, b)
+        addQuad(cx - hxb, cy - hy, cz + hzb, cx - hxt, cy + hy, cz + hzt, cx + hxt, cy + hy, cz + hzt, cx + hxb, cy - hy, cz + hzb, 0f, 0.45f, 0.89f, r * 0.92f, g * 0.92f, b * 0.92f)
+        addQuad(cx + hxb, cy - hy, cz - hzb, cx + hxt, cy + hy, cz - hzt, cx - hxt, cy + hy, cz - hzt, cx - hxb, cy - hy, cz - hzb, 0f, 0.55f, -0.83f, r * 0.85f, g * 0.85f, b * 0.85f)
+        addQuad(cx - hxb, cy - hy, cz - hzb, cx - hxt, cy + hy, cz - hzt, cx - hxt, cy + hy, cz + hzt, cx - hxb, cy - hy, cz + hzb, -0.9f, 0.3f, 0f, r * 0.76f, g * 0.76f, b * 0.76f)
+        addQuad(cx + hxb, cy - hy, cz + hzb, cx + hxt, cy + hy, cz + hzt, cx + hxt, cy + hy, cz - hzt, cx + hxb, cy - hy, cz - hzb, 0.9f, 0.3f, 0f, r * 0.80f, g * 0.80f, b * 0.80f)
+    }
+
+    fun addCylinderY(
+        cx: Float, cy: Float, cz: Float,
+        rBottom: Float, rTop: Float, height: Float,
+        segments: Int,
+        r: Float, g: Float, b: Float,
+    ) {
+        val hy = height * 0.5f
+        for (i in 0 until segments) {
+            val a0 = (i.toFloat() / segments) * (Math.PI * 2.0)
+            val a1 = ((i + 1).toFloat() / segments) * (Math.PI * 2.0)
+            val c0 = cos(a0).toFloat()
+            val s0 = sin(a0).toFloat()
+            val c1 = cos(a1).toFloat()
+            val s1 = sin(a1).toFloat()
+            val nx = cos((a0 + a1) * 0.5).toFloat()
+            val nz = sin((a0 + a1) * 0.5).toFloat()
+
+            addQuad(
+                cx + c0 * rBottom, cy - hy, cz + s0 * rBottom,
+                cx + c0 * rTop, cy + hy, cz + s0 * rTop,
+                cx + c1 * rTop, cy + hy, cz + s1 * rTop,
+                cx + c1 * rBottom, cy - hy, cz + s1 * rBottom,
+                nx, 0.25f, nz, r, g, b,
+            )
+            if (rTop > 0.02f) {
+                addTri(cx, cy + hy, cz, cx + c1 * rTop, cy + hy, cz + s1 * rTop, cx + c0 * rTop, cy + hy, cz + s0 * rTop, 0f, 1f, 0f, r * 1.05f, g * 1.05f, b * 1.05f)
+            }
+        }
     }
 
     fun addWheelCylinder(
-        cx: Float,
-        cy: Float,
-        cz: Float,
-        radius: Float,
-        width: Float,
-        tireR: Float,
-        tireG: Float,
-        tireB: Float,
-        rimR: Float,
-        rimG: Float,
-        rimB: Float,
+        cx: Float, cy: Float, cz: Float,
+        radius: Float, width: Float,
+        tireR: Float, tireG: Float, tireB: Float,
+        rimR: Float, rimG: Float, rimB: Float,
     ) {
-        val segments = 10
+        val segments = 12
         val hx = width * 0.5f
         for (i in 0 until segments) {
             val a0 = (i.toFloat() / segments) * (Math.PI * 2.0)
@@ -170,41 +103,20 @@ class MeshBuilder {
             val ny = sin((a0 + a1) * 0.5).toFloat()
             val nz = cos((a0 + a1) * 0.5).toFloat()
 
-            // Outer tire tread
-            addQuad(
-                cx - hx, y0, z0,
-                cx + hx, y0, z0,
-                cx + hx, y1, z1,
-                cx - hx, y1, z1,
-                0f, ny, nz, tireR, tireG, tireB,
-            )
+            addQuad(cx - hx, y0, z0, cx + hx, y0, z0, cx + hx, y1, z1, cx - hx, y1, z1, 0f, ny, nz, tireR, tireG, tireB)
 
-            // Sidewall & alloy rim wedges on both left and right faces
             val rimRadius = radius * 0.58f
             val ry0 = cy + sin(a0).toFloat() * rimRadius
             val rz0 = cz + cos(a0).toFloat() * rimRadius
             val ry1 = cy + sin(a1).toFloat() * rimRadius
             val rz1 = cz + cos(a1).toFloat() * rimRadius
+            val spokeTint = if (i % 2 == 0) 1.0f else 0.72f
 
-            // Outer (-X) and (+X) rim discs
-            addTri(cx - hx - 0.01f, cy, cz, cx - hx - 0.01f, ry1, rz1, cx - hx - 0.01f, ry0, rz0, -1f, 0f, 0f, rimR, rimG, rimB)
-            addTri(cx + hx + 0.01f, cy, cz, cx + hx + 0.01f, ry0, rz0, cx + hx + 0.01f, ry1, rz1, 1f, 0f, 0f, rimR, rimG, rimB)
+            addTri(cx - hx - 0.01f, cy, cz, cx - hx - 0.01f, ry1, rz1, cx - hx - 0.01f, ry0, rz0, -1f, 0f, 0f, rimR * spokeTint, rimG * spokeTint, rimB * spokeTint)
+            addTri(cx + hx + 0.01f, cy, cz, cx + hx + 0.01f, ry0, rz0, cx + hx + 0.01f, ry1, rz1, 1f, 0f, 0f, rimR * spokeTint, rimG * spokeTint, rimB * spokeTint)
 
-            // Tire sidewall ring
-            addQuad(
-                cx - hx, ry0, rz0,
-                cx - hx, ry1, rz1,
-                cx - hx, y1, z1,
-                cx - hx, y0, z0,
-                -1f, 0f, 0f, tireR * 1.15f, tireG * 1.15f, tireB * 1.15f,
-            )
-            addQuad(
-                cx + hx, y0, z0,
-                cx + hx, y1, z1,
-                cx + hx, ry1, rz1,
-                cx + hx, ry0, rz0,
-                1f, 0f, 0f, tireR * 1.15f, tireG * 1.15f, tireB * 1.15f,
-            )
+            addQuad(cx - hx, ry0, rz0, cx - hx, ry1, rz1, cx - hx, y1, z1, cx - hx, y0, z0, -1f, 0f, 0f, tireR * 1.15f, tireG * 1.15f, tireB * 1.15f)
+            addQuad(cx + hx, y0, z0, cx + hx, y1, z1, cx + hx, ry1, rz1, cx + hx, ry0, rz0, 1f, 0f, 0f, tireR * 1.15f, tireG * 1.15f, tireB * 1.15f)
         }
     }
 
@@ -237,27 +149,21 @@ class MeshBuilder {
         addVertex(x4, y4, z4, nx, ny, nz, r, g, b)
     }
 
-    fun addVertex(
-        x: Float, y: Float, z: Float,
-        nx: Float, ny: Float, nz: Float,
-        r: Float, g: Float, b: Float,
-    ) {
+    fun addVertex(x: Float, y: Float, z: Float, nx: Float, ny: Float, nz: Float, r: Float, g: Float, b: Float) {
         data.add(x)
         data.add(y)
         data.add(z)
         data.add(nx)
         data.add(ny)
         data.add(nz)
-        data.add(r.coerceIn(0f, 1.25f))
-        data.add(g.coerceIn(0f, 1.25f))
-        data.add(b.coerceIn(0f, 1.25f))
+        data.add(r.coerceIn(0f, 1.35f))
+        data.add(g.coerceIn(0f, 1.35f))
+        data.add(b.coerceIn(0f, 1.35f))
     }
 
     fun build(): ColorMesh {
         val arr = FloatArray(data.size) { data[it] }
-        val buf = ByteBuffer.allocateDirect(arr.size * 4)
-            .order(ByteOrder.nativeOrder())
-            .asFloatBuffer()
+        val buf = ByteBuffer.allocateDirect(arr.size * 4).order(ByteOrder.nativeOrder()).asFloatBuffer()
         buf.put(arr)
         buf.position(0)
         return ColorMesh(buf, arr.size / ColorMesh.FLOATS_PER_VERTEX)
@@ -265,6 +171,13 @@ class MeshBuilder {
 }
 
 object MeshFactory {
+
+    fun buildShadowMesh(width: Float = 2.1f, length: Float = 4.6f): ColorMesh {
+        val b = MeshBuilder()
+        b.addBox(0f, 0.03f, 0f, width, 0.02f, length, 0.03f, 0.04f, 0.06f)
+        return b.build()
+    }
+
     fun buildPoliceCarMesh(
         vehicleId: String,
         bodyHex: Int,
@@ -285,120 +198,98 @@ object MeshFactory {
         val isSamand = vehicleId == "samand_saaegheh"
 
         val bodyHeight = if (isSupercar) 0.42f else if (isBenz) 0.49f else 0.50f
-        val bodyWidth = if (isSupercar) 1.92f else if (isBenz) 1.84f else 1.78f
-        val carLength = if (isBenz) 4.40f else 4.20f
+        val bodyWidth = if (isSupercar) 1.94f else if (isBenz) 1.86f else 1.80f
+        val carLength = if (isBenz) 4.44f else 4.24f
 
-        // Lower chassis & side skirts
-        b.addBox(0f, 0.40f, 0f, bodyWidth, bodyHeight, carLength, br, bg, bb)
-        b.addBox(0f, 0.19f, 0f, bodyWidth + 0.04f, 0.10f, carLength - 0.15f, 0.12f, 0.14f, 0.18f)
+        // Lower chassis, flared wheel arches & aero side skirts
+        b.addBox(0f, 0.41f, 0f, bodyWidth, bodyHeight, carLength, br, bg, bb)
+        b.addBox(0f, 0.19f, 0f, bodyWidth + 0.05f, 0.11f, carLength - 0.12f, 0.10f, 0.13f, 0.18f)
+        b.addBox(-bodyWidth * 0.5f - 0.01f, 0.34f, carLength * 0.31f, 0.06f, 0.24f, 0.78f, br * 0.9f, bg * 0.9f, bb * 0.9f)
+        b.addBox(bodyWidth * 0.5f + 0.01f, 0.34f, carLength * 0.31f, 0.06f, 0.24f, 0.78f, br * 0.9f, bg * 0.9f, bb * 0.9f)
+        b.addBox(-bodyWidth * 0.5f - 0.01f, 0.34f, -carLength * 0.31f, 0.06f, 0.24f, 0.78f, br * 0.9f, bg * 0.9f, bb * 0.9f)
+        b.addBox(bodyWidth * 0.5f + 0.01f, 0.34f, -carLength * 0.31f, 0.06f, 0.24f, 0.78f, br * 0.9f, bg * 0.9f, bb * 0.9f)
 
         // Sculpted hood & rear trunk decklid
-        val deckY = 0.40f + bodyHeight * 0.5f + 0.04f
-        b.addSlopedBox(
-            cx = 0f, cy = deckY, cz = carLength * 0.28f,
-            sxBottom = bodyWidth - 0.04f, sxTop = bodyWidth - 0.16f,
-            sy = 0.10f, szBottom = 1.45f, szTop = 1.18f,
-            r = br, g = bg, b = bb,
-        )
-        b.addSlopedBox(
-            cx = 0f, cy = deckY + 0.01f, cz = -carLength * 0.33f,
-            sxBottom = bodyWidth - 0.04f, sxTop = bodyWidth - 0.18f,
-            sy = 0.10f, szBottom = 1.05f, szTop = 0.85f,
-            r = br, g = bg, b = bb,
-        )
+        val deckY = 0.41f + bodyHeight * 0.5f + 0.04f
+        b.addSlopedBox(0f, deckY, carLength * 0.28f, bodyWidth - 0.04f, bodyWidth - 0.18f, 0.10f, 1.46f, 1.18f, br, bg, bb)
+        b.addSlopedBox(0f, deckY + 0.01f, -carLength * 0.33f, bodyWidth - 0.04f, bodyWidth - 0.18f, 0.10f, 1.06f, 0.86f, br, bg, bb)
 
-        // Police door & fender stripe livery
-        b.addBox(0f, 0.44f, -0.05f, bodyWidth + 0.03f, 0.22f, 2.15f, sr, sg, sb)
-        // Crisp white/gold badge stripe along lower door edge
-        b.addBox(0f, 0.30f, -0.05f, bodyWidth + 0.04f, 0.06f, 2.35f, 0.96f, 0.78f, 0.18f)
-        // Hood V-stripe / badge panel
-        b.addBox(0f, deckY + 0.055f, carLength * 0.26f, 0.78f, 0.02f, 1.12f, sr, sg, sb)
-        // Rear trunk police accent strip
-        b.addBox(0f, deckY + 0.06f, -carLength * 0.34f, bodyWidth - 0.22f, 0.02f, 0.34f, sr, sg, sb)
+        // Police door & fender stripe livery + gold 110 patrol accent
+        b.addBox(0f, 0.44f, -0.05f, bodyWidth + 0.03f, 0.22f, 2.18f, sr, sg, sb)
+        b.addBox(0f, 0.30f, -0.05f, bodyWidth + 0.04f, 0.06f, 2.38f, 0.98f, 0.80f, 0.18f)
+        b.addBox(0f, deckY + 0.055f, carLength * 0.26f, 0.82f, 0.02f, 1.14f, sr, sg, sb)
+        b.addBox(0f, deckY + 0.06f, -carLength * 0.34f, bodyWidth - 0.20f, 0.02f, 0.34f, sr, sg, sb)
 
-        // Cabin greenhouse (dark tinted glass)
-        val cabinBaseY = 0.40f + bodyHeight * 0.5f + 0.06f
+        // Cabin greenhouse + pillars
+        val cabinBaseY = 0.41f + bodyHeight * 0.5f + 0.06f
         val cabinH = if (isSupercar) 0.44f else 0.54f
-        b.addSlopedBox(
-            cx = 0f,
-            cy = cabinBaseY + cabinH * 0.5f,
-            cz = -0.18f,
-            sxBottom = bodyWidth - 0.16f,
-            sxTop = bodyWidth - 0.48f,
-            sy = cabinH,
-            szBottom = 2.18f,
-            szTop = 1.38f,
-            r = 0.08f,
-            g = 0.12f,
-            b = 0.20f,
-        )
-        // Painted roof cap + panoramic dark glass sunroof
+        b.addSlopedBox(0f, cabinBaseY + cabinH * 0.5f, -0.18f, bodyWidth - 0.16f, bodyWidth - 0.48f, cabinH, 2.20f, 1.40f, 0.08f, 0.13f, 0.22f)
         val roofY = cabinBaseY + cabinH + 0.02f
-        b.addBox(0f, roofY, -0.22f, bodyWidth - 0.46f, 0.06f, 1.32f, br, bg, bb)
+        b.addBox(0f, roofY, -0.22f, bodyWidth - 0.46f, 0.06f, 1.34f, br, bg, bb)
         b.addBox(0f, roofY + 0.032f, -0.05f, bodyWidth - 0.74f, 0.015f, 0.55f, 0.06f, 0.09f, 0.14f)
 
-        // Chrome window beltline trim (especially signature for Benz Elegance)
+        // Radio whip antenna on rear trunk/roof
+        b.addBox(-0.52f, roofY + 0.22f, -0.80f, 0.025f, 0.42f, 0.025f, 0.2f, 0.24f, 0.30f)
+
+        // Front push-bar / bullbar on heavy interceptors
+        if (!isSupercar) {
+            b.addBox(0f, 0.32f, carLength * 0.5f + 0.08f, 1.05f, 0.18f, 0.08f, 0.14f, 0.16f, 0.20f)
+            b.addBox(-0.38f, 0.36f, carLength * 0.5f + 0.06f, 0.07f, 0.26f, 0.12f, 0.14f, 0.16f, 0.20f)
+            b.addBox(0.38f, 0.36f, carLength * 0.5f + 0.06f, 0.07f, 0.26f, 0.12f, 0.14f, 0.16f, 0.20f)
+        }
+
         if (isBenz) {
-            b.addBox(0f, cabinBaseY, -0.18f, bodyWidth - 0.12f, 0.035f, 2.24f, 0.86f, 0.90f, 0.95f)
-            // Classic upright Mercedes hood ornament star pedestal
+            b.addBox(0f, cabinBaseY, -0.18f, bodyWidth - 0.12f, 0.035f, 2.26f, 0.86f, 0.90f, 0.95f)
             b.addBox(0f, deckY + 0.10f, carLength * 0.45f, 0.04f, 0.10f, 0.04f, 0.92f, 0.95f, 1.0f)
             b.addBox(0f, deckY + 0.15f, carLength * 0.45f, 0.09f, 0.06f, 0.02f, 0.95f, 0.97f, 1.0f)
         }
 
-        // Side Mirrors (Left & Right)
+        // Side Mirrors
         val mirrorY = cabinBaseY + 0.06f
         b.addBox(-bodyWidth * 0.5f - 0.10f, mirrorY, 0.45f, 0.20f, 0.11f, 0.14f, br, bg, bb)
         b.addBox(bodyWidth * 0.5f + 0.10f, mirrorY, 0.45f, 0.20f, 0.11f, 0.14f, br, bg, bb)
 
-        // Multi-module Roof Police Siren Lightbar with chrome mounting feet
+        // Multi-module Roof Police Siren Lightbar
         val barY = roofY + 0.11f
         b.addBox(-0.46f, roofY + 0.05f, -0.22f, 0.14f, 0.06f, 0.22f, 0.78f, 0.82f, 0.88f)
         b.addBox(0.46f, roofY + 0.05f, -0.22f, 0.14f, 0.06f, 0.22f, 0.78f, 0.82f, 0.88f)
-        b.addBox(-0.36f, barY, -0.22f, 0.44f, 0.11f, 0.26f, 1.0f, 0.10f, 0.18f)
-        b.addBox(0f, barY, -0.22f, 0.28f, 0.10f, 0.26f, 0.92f, 0.96f, 1.0f)
-        b.addBox(0.36f, barY, -0.22f, 0.44f, 0.11f, 0.26f, 0.10f, 0.52f, 1.0f)
+        b.addBox(-0.36f, barY, -0.22f, 0.46f, 0.12f, 0.28f, 1.15f, 0.12f, 0.20f)
+        b.addBox(0f, barY, -0.22f, 0.28f, 0.10f, 0.28f, 0.95f, 0.98f, 1.0f)
+        b.addBox(0.36f, barY, -0.22f, 0.46f, 0.12f, 0.28f, 0.12f, 0.58f, 1.18f)
 
-        // Front Grille & Headlights (unique per model)
+        // Front Grille & Headlights
         val frontZ = carLength * 0.5f + 0.01f
         if (isBenz) {
-            // Benz Elegance slatted chrome grille + quad-look twin headlights
-            b.addBox(0f, 0.43f, frontZ, 0.72f, 0.24f, 0.05f, 0.75f, 0.80f, 0.86f)
-            b.addBox(0f, 0.43f, frontZ + 0.02f, 0.62f, 0.04f, 0.02f, 0.92f, 0.95f, 1.0f)
-            b.addBox(-0.62f, 0.44f, frontZ, 0.34f, 0.15f, 0.05f, 1.0f, 0.96f, 0.84f)
-            b.addBox(0.62f, 0.44f, frontZ, 0.34f, 0.15f, 0.05f, 1.0f, 0.96f, 0.84f)
+            b.addBox(0f, 0.43f, frontZ, 0.74f, 0.24f, 0.05f, 0.75f, 0.80f, 0.86f)
+            b.addBox(0f, 0.43f, frontZ + 0.02f, 0.64f, 0.04f, 0.02f, 0.92f, 0.95f, 1.0f)
+            b.addBox(-0.62f, 0.44f, frontZ, 0.34f, 0.15f, 0.05f, 1.10f, 1.02f, 0.86f)
+            b.addBox(0.62f, 0.44f, frontZ, 0.34f, 0.15f, 0.05f, 1.10f, 1.02f, 0.86f)
         } else {
-            // Samand / 405 / Dena wide grille + xenon headlights + amber fog lamps
             b.addBox(0f, 0.41f, frontZ, 0.76f, 0.18f, 0.04f, 0.12f, 0.14f, 0.18f)
-            if (isSamand) {
-                b.addBox(0f, 0.41f, frontZ + 0.02f, 0.66f, 0.03f, 0.02f, 0.80f, 0.84f, 0.90f)
-            }
-            b.addBox(-0.60f, 0.44f, frontZ, 0.34f, 0.13f, 0.04f, 1.0f, 0.94f, 0.80f)
-            b.addBox(0.60f, 0.44f, frontZ, 0.34f, 0.13f, 0.04f, 1.0f, 0.94f, 0.80f)
+            if (isSamand) b.addBox(0f, 0.41f, frontZ + 0.02f, 0.66f, 0.03f, 0.02f, 0.80f, 0.84f, 0.90f)
+            b.addBox(-0.60f, 0.44f, frontZ, 0.34f, 0.13f, 0.04f, 1.10f, 1.02f, 0.84f)
+            b.addBox(0.60f, 0.44f, frontZ, 0.34f, 0.13f, 0.04f, 1.10f, 1.02f, 0.84f)
             b.addBox(-0.64f, 0.25f, frontZ, 0.18f, 0.07f, 0.04f, 1.0f, 0.72f, 0.15f)
             b.addBox(0.64f, 0.25f, frontZ, 0.18f, 0.07f, 0.04f, 1.0f, 0.72f, 0.15f)
         }
 
-        // Rear Fascia: Wraparound Taillights, Iranian-style Police Plate, Bumper & Quad/Dual Exhausts
+        // Rear Fascia + Taillights + Iranian Police Plate + Dual Exhausts
         val rearZ = -carLength * 0.5f - 0.015f
-        b.addBox(-0.64f, 0.48f, rearZ, 0.42f, 0.14f, 0.06f, 1.0f, 0.10f, 0.12f)
-        b.addBox(0.64f, 0.48f, rearZ, 0.42f, 0.14f, 0.06f, 1.0f, 0.10f, 0.12f)
-        // Amber turn-signal accents on taillights
+        b.addBox(-0.64f, 0.48f, rearZ, 0.44f, 0.14f, 0.06f, 1.18f, 0.12f, 0.12f)
+        b.addBox(0.64f, 0.48f, rearZ, 0.44f, 0.14f, 0.06f, 1.18f, 0.12f, 0.12f)
         b.addBox(-0.76f, 0.53f, rearZ - 0.01f, 0.16f, 0.05f, 0.05f, 1.0f, 0.65f, 0.10f)
         b.addBox(0.76f, 0.53f, rearZ - 0.01f, 0.16f, 0.05f, 0.05f, 1.0f, 0.65f, 0.10f)
-        // Center trunk chrome bar & third brake light
         b.addBox(0f, 0.54f, rearZ, 0.62f, 0.04f, 0.04f, 0.85f, 0.88f, 0.94f)
-        b.addBox(0f, cabinBaseY + 0.06f, -carLength * 0.28f, 0.44f, 0.04f, 0.06f, 1.0f, 0.12f, 0.12f)
+        b.addBox(0f, cabinBaseY + 0.06f, -carLength * 0.28f, 0.44f, 0.04f, 0.06f, 1.15f, 0.12f, 0.12f)
 
-        // Rear License Plate (white plate with blue left Iran strip)
-        b.addBox(0f, 0.37f, rearZ - 0.01f, 0.46f, 0.12f, 0.04f, 0.95f, 0.96f, 0.98f)
-        b.addBox(0.18f, 0.37f, rearZ - 0.015f, 0.08f, 0.12f, 0.04f, 0.10f, 0.36f, 0.88f)
+        // Iranian Police License Plate
+        b.addBox(0f, 0.37f, rearZ - 0.01f, 0.48f, 0.12f, 0.04f, 0.96f, 0.97f, 0.99f)
+        b.addBox(0.19f, 0.37f, rearZ - 0.015f, 0.09f, 0.12f, 0.04f, 0.10f, 0.38f, 0.92f)
 
-        // Rear bumper, diffuser & dual chrome exhausts
         b.addBox(0f, 0.22f, rearZ, bodyWidth + 0.03f, 0.18f, 0.12f, 0.13f, 0.15f, 0.19f)
         b.addBox(-0.48f, 0.18f, rearZ - 0.06f, 0.15f, 0.10f, 0.12f, 0.78f, 0.83f, 0.90f)
         b.addBox(0.48f, 0.18f, rearZ - 0.06f, 0.15f, 0.10f, 0.12f, 0.78f, 0.83f, 0.90f)
 
-        // Rear Spoiler (sports/interceptor models)
         if (hasSpoiler) {
             val spY = deckY + 0.22f
             b.addBox(-0.58f, spY - 0.10f, -carLength * 0.45f, 0.08f, 0.20f, 0.16f, sr, sg, sb)
@@ -406,81 +297,205 @@ object MeshFactory {
             b.addBox(0f, spY, -carLength * 0.46f, bodyWidth - 0.08f, 0.06f, 0.28f, sr, sg, sb)
         }
 
-        // Detailed 10-segment Wheels with silver alloy rims
         addDetailedWheels(b, bodyWidth * 0.5f - 0.02f, carLength * 0.31f, isBenz || isSupercar)
         return b.build()
     }
 
-    fun buildCivilianOrCriminalMesh(
-        colorHex: Int,
-        lengthScale: Float,
-        widthScale: Float,
-        heightScale: Float,
-        isTruck: Boolean,
-        isSporty: Boolean,
-    ): ColorMesh {
+    fun buildIranianVehicleMesh(type: CivilianCarType, colorHex: Int): ColorMesh {
         val b = MeshBuilder()
         val r = ((colorHex shr 16) and 0xFF) / 255f
         val g = ((colorHex shr 8) and 0xFF) / 255f
         val bl = (colorHex and 0xFF) / 255f
+        val w = 1.74f * type.widthScale
+        val l = 4.05f * type.lengthScale
 
-        val w = 1.74f * widthScale
-        val l = 4.05f * lengthScale
-
-        if (isTruck) {
-            b.addBox(0f, 0.72f, l * 0.28f, w * 0.92f, 1.05f, l * 0.34f, r, g, bl)
-            b.addBox(0f, 0.92f, l * 0.35f, w * 0.84f, 0.48f, l * 0.22f, 0.12f, 0.18f, 0.26f)
-            b.addBox(0f, 1.18f, -l * 0.16f, w, 1.68f, l * 0.62f, 0.92f, 0.93f, 0.96f)
-            b.addBox(0f, 1.18f, -l * 0.47f, w * 0.88f, 0.12f, 0.05f, 0.85f, 0.22f, 0.15f)
-            b.addBox(-w * 0.36f, 0.45f, -l * 0.48f, 0.32f, 0.14f, 0.06f, 1.0f, 0.15f, 0.10f)
-            b.addBox(w * 0.36f, 0.45f, -l * 0.48f, 0.32f, 0.14f, 0.06f, 1.0f, 0.15f, 0.10f)
-            addDetailedWheels(b, w * 0.48f, l * 0.32f, sportyRims = false)
-        } else {
-            val h = 0.48f * heightScale
-            b.addBox(0f, 0.40f, 0f, w, h, l, r, g, bl)
-            b.addBox(0f, 0.18f, 0f, w + 0.03f, 0.09f, l - 0.1f, 0.10f, 0.12f, 0.16f)
-
-            val cabinY = 0.40f + h * 0.5f + 0.26f * heightScale
-            b.addSlopedBox(
-                cx = 0f,
-                cy = cabinY,
-                cz = -0.18f * lengthScale,
-                sxBottom = w - 0.16f,
-                sxTop = w - 0.46f,
-                sy = 0.52f * heightScale,
-                szBottom = l * 0.52f,
-                szTop = l * 0.34f,
-                r = 0.10f,
-                g = 0.15f,
-                b = 0.23f,
-            )
-            b.addBox(0f, cabinY + 0.26f * heightScale, -0.20f * lengthScale, w - 0.46f, 0.06f, l * 0.32f, r, g, bl)
-
-            // Side mirrors
-            b.addBox(-w * 0.5f - 0.08f, cabinY - 0.12f, 0.38f * lengthScale, 0.16f, 0.09f, 0.12f, r, g, bl)
-            b.addBox(w * 0.5f + 0.08f, cabinY - 0.12f, 0.38f * lengthScale, 0.16f, 0.09f, 0.12f, r, g, bl)
-
-            // Headlights + Taillights + License plate
-            b.addBox(-w * 0.34f, 0.44f, l * 0.50f + 0.01f, 0.30f, 0.12f, 0.05f, 1.0f, 0.94f, 0.80f)
-            b.addBox(w * 0.34f, 0.44f, l * 0.50f + 0.01f, 0.30f, 0.12f, 0.05f, 1.0f, 0.94f, 0.80f)
-            b.addBox(-w * 0.34f, 0.46f, -l * 0.50f - 0.02f, 0.36f, 0.13f, 0.05f, 1.0f, 0.10f, 0.10f)
-            b.addBox(w * 0.34f, 0.46f, -l * 0.50f - 0.02f, 0.36f, 0.13f, 0.05f, 1.0f, 0.10f, 0.10f)
-            b.addBox(0f, 0.34f, -l * 0.50f - 0.025f, 0.42f, 0.11f, 0.04f, 0.95f, 0.96f, 0.98f)
-            b.addBox(0f, 0.21f, -l * 0.50f - 0.02f, w + 0.02f, 0.15f, 0.08f, 0.12f, 0.14f, 0.18f)
-
-            if (isSporty) {
-                b.addBox(0f, 0.42f + h * 0.5f + 0.18f, -l * 0.44f, w - 0.10f, 0.06f, 0.24f, r * 0.7f, g * 0.7f, bl * 0.7f)
+        when (type) {
+            CivilianCarType.CARGO_TRUCK -> {
+                b.addBox(0f, 0.74f, l * 0.28f, w * 0.92f, 1.08f, l * 0.34f, r, g, bl)
+                b.addBox(0f, 0.96f, l * 0.36f, w * 0.84f, 0.48f, l * 0.22f, 0.10f, 0.16f, 0.25f)
+                b.addBox(0f, 0.42f, l * 0.46f, w * 0.78f, 0.20f, 0.05f, 0.22f, 0.24f, 0.28f)
+                b.addBox(-w * 0.34f, 0.42f, l * 0.46f, 0.24f, 0.14f, 0.06f, 1.0f, 0.95f, 0.82f)
+                b.addBox(w * 0.34f, 0.42f, l * 0.46f, 0.24f, 0.14f, 0.06f, 1.0f, 0.95f, 0.82f)
+                // Cargo container box + hazard stripe
+                b.addBox(0f, 1.22f, -l * 0.16f, w, 1.74f, l * 0.62f, 0.94f, 0.95f, 0.97f)
+                b.addBox(0f, 1.22f, -l * 0.47f, w * 0.90f, 0.16f, 0.05f, 0.90f, 0.22f, 0.12f)
+                b.addBox(0f, 0.36f, -l * 0.48f, w * 0.88f, 0.14f, 0.07f, 0.98f, 0.76f, 0.14f)
+                b.addBox(-w * 0.36f, 0.48f, -l * 0.48f, 0.32f, 0.14f, 0.06f, 1.15f, 0.14f, 0.10f)
+                b.addBox(w * 0.36f, 0.48f, -l * 0.48f, 0.32f, 0.14f, 0.06f, 1.15f, 0.14f, 0.10f)
+                addDetailedWheels(b, w * 0.48f, l * 0.32f, sportyRims = false)
             }
-            addDetailedWheels(b, w * 0.48f, l * 0.31f, sportyRims = isSporty)
+
+            CivilianCarType.VANET_PICKUP -> {
+                // Iconic Iranian Blue Nissan Zamyad / Vanet Pickup with open cargo bed!
+                // Front engine hood & boxy cab
+                b.addBox(0f, 0.44f, l * 0.16f, w, 0.56f, l * 0.48f, r, g, bl)
+                b.addBox(0f, 0.94f, l * 0.12f, w - 0.14f, 0.58f, l * 0.28f, r, g, bl)
+                b.addBox(0f, 0.98f, l * 0.265f, w - 0.26f, 0.38f, 0.04f, 0.10f, 0.16f, 0.26f)
+                b.addBox(0f, 0.98f, -l * 0.025f, w - 0.28f, 0.34f, 0.04f, 0.10f, 0.16f, 0.26f)
+                // Round vintage headlights + chrome grille + steel bumper
+                b.addBox(0f, 0.46f, l * 0.405f, 0.85f, 0.20f, 0.05f, 0.78f, 0.82f, 0.88f)
+                b.addBox(-w * 0.34f, 0.48f, l * 0.405f, 0.22f, 0.18f, 0.05f, 1.0f, 0.94f, 0.78f)
+                b.addBox(w * 0.34f, 0.48f, l * 0.405f, 0.22f, 0.18f, 0.05f, 1.0f, 0.94f, 0.78f)
+                // Open cargo bed floor + 3 wooden/blue slatted cargo walls
+                b.addBox(0f, 0.38f, -l * 0.26f, w * 0.96f, 0.16f, l * 0.46f, 0.18f, 0.20f, 0.24f)
+                b.addBox(-w * 0.45f, 0.66f, -l * 0.26f, 0.10f, 0.46f, l * 0.46f, r * 0.9f, g * 0.9f, bl * 0.9f)
+                b.addBox(w * 0.45f, 0.66f, -l * 0.26f, 0.10f, 0.46f, l * 0.46f, r * 0.9f, g * 0.9f, bl * 0.9f)
+                b.addBox(0f, 0.66f, -l * 0.48f, w * 0.96f, 0.46f, 0.10f, r * 0.85f, g * 0.85f, bl * 0.85f)
+                // Guard rails & wooden fruit/cargo crates + green watermelons inside bed!
+                b.addBox(-w * 0.22f, 0.62f, -l * 0.26f, 0.48f, 0.34f, 0.52f, 0.78f, 0.56f, 0.28f)
+                b.addBox(w * 0.22f, 0.62f, -l * 0.22f, 0.44f, 0.30f, 0.46f, 0.18f, 0.58f, 0.22f)
+                // Taillights & rear bumper
+                b.addBox(-w * 0.34f, 0.36f, -l * 0.50f, 0.28f, 0.12f, 0.05f, 1.15f, 0.12f, 0.10f)
+                b.addBox(w * 0.34f, 0.36f, -l * 0.50f, 0.28f, 0.12f, 0.05f, 1.15f, 0.12f, 0.10f)
+                addDetailedWheels(b, w * 0.47f, l * 0.30f, sportyRims = false)
+            }
+
+            CivilianCarType.PEUGEOT_206 -> {
+                // Iconic sporty hatchback silhouette!
+                b.addBox(0f, 0.38f, 0f, w, 0.44f, l, r, g, bl)
+                b.addBox(0f, 0.18f, 0f, w + 0.02f, 0.09f, l - 0.08f, 0.12f, 0.14f, 0.18f)
+                // Black side rubbing strips
+                b.addBox(-w * 0.5f - 0.01f, 0.36f, 0f, 0.04f, 0.07f, l * 0.62f, 0.10f, 0.11f, 0.14f)
+                b.addBox(w * 0.5f + 0.01f, 0.36f, 0f, 0.04f, 0.07f, l * 0.62f, 0.10f, 0.11f, 0.14f)
+                // Sloped hatchback greenhouse extending toward rear bumper
+                b.addSlopedBox(0f, 0.84f, -l * 0.09f, w - 0.16f, w - 0.44f, 0.50f, l * 0.62f, l * 0.38f, 0.10f, 0.15f, 0.24f)
+                b.addBox(0f, 1.09f, -l * 0.11f, w - 0.44f, 0.06f, l * 0.37f, r, g, bl)
+                // Hatchback roof spoiler
+                b.addBox(0f, 1.10f, -l * 0.33f, w - 0.40f, 0.05f, 0.20f, r * 0.8f, g * 0.8f, bl * 0.8f)
+                // Swept headlights & rear crystal lamps
+                b.addBox(-w * 0.34f, 0.43f, l * 0.50f + 0.01f, 0.32f, 0.13f, 0.05f, 1.05f, 0.98f, 0.84f)
+                b.addBox(w * 0.34f, 0.43f, l * 0.50f + 0.01f, 0.32f, 0.13f, 0.05f, 1.05f, 0.98f, 0.84f)
+                b.addBox(-w * 0.36f, 0.50f, -l * 0.50f - 0.01f, 0.26f, 0.20f, 0.05f, 1.12f, 0.14f, 0.16f)
+                b.addBox(w * 0.36f, 0.50f, -l * 0.50f - 0.01f, 0.26f, 0.20f, 0.05f, 1.12f, 0.14f, 0.16f)
+                b.addBox(0f, 0.33f, -l * 0.50f - 0.015f, 0.40f, 0.10f, 0.04f, 0.95f, 0.96f, 0.98f)
+                addDetailedWheels(b, w * 0.48f, l * 0.32f, sportyRims = true)
+            }
+
+            CivilianCarType.PEYKAN -> {
+                // Classic 70s boxy Peykan with chrome bumpers & round headlights!
+                val h = 0.48f * type.heightScale
+                b.addBox(0f, 0.42f, 0f, w, h, l, r, g, bl)
+                // Chrome front & rear bumpers
+                b.addBox(0f, 0.22f, l * 0.50f + 0.03f, w + 0.05f, 0.11f, 0.10f, 0.84f, 0.88f, 0.94f)
+                b.addBox(0f, 0.22f, -l * 0.50f - 0.03f, w + 0.05f, 0.11f, 0.10f, 0.84f, 0.88f, 0.94f)
+                // Boxy classic upright cabin + chrome roof drip rail
+                val cabinY = 0.42f + h * 0.5f + 0.26f
+                b.addSlopedBox(0f, cabinY, -0.06f, w - 0.16f, w - 0.32f, 0.52f, l * 0.52f, l * 0.40f, 0.10f, 0.16f, 0.24f)
+                b.addBox(0f, cabinY + 0.26f, -0.06f, w - 0.30f, 0.06f, l * 0.40f, r, g, bl)
+                // Chrome grille + twin round headlights + iconic vertical taillights
+                b.addBox(0f, 0.44f, l * 0.50f + 0.01f, w * 0.48f, 0.16f, 0.04f, 0.82f, 0.86f, 0.92f)
+                b.addBox(-w * 0.35f, 0.45f, l * 0.50f + 0.015f, 0.22f, 0.16f, 0.05f, 1.0f, 0.94f, 0.78f)
+                b.addBox(w * 0.35f, 0.45f, l * 0.50f + 0.015f, 0.22f, 0.16f, 0.05f, 1.0f, 0.94f, 0.78f)
+                b.addBox(-w * 0.38f, 0.48f, -l * 0.50f - 0.01f, 0.18f, 0.22f, 0.05f, 1.10f, 0.12f, 0.10f)
+                b.addBox(w * 0.38f, 0.48f, -l * 0.50f - 0.01f, 0.18f, 0.22f, 0.05f, 1.10f, 0.12f, 0.10f)
+                b.addBox(0f, 0.36f, -l * 0.50f - 0.015f, 0.42f, 0.11f, 0.04f, 0.96f, 0.96f, 0.98f)
+                addDetailedWheels(b, w * 0.48f, l * 0.31f, sportyRims = false)
+            }
+
+            CivilianCarType.PRIDE -> {
+                // Compact boxy Pride 131 with black plastic bumpers
+                val h = 0.46f * type.heightScale
+                b.addBox(0f, 0.39f, 0f, w, h, l, r, g, bl)
+                b.addBox(0f, 0.19f, 0f, w + 0.03f, 0.11f, l + 0.03f, 0.10f, 0.11f, 0.14f)
+                val cabinY = 0.39f + h * 0.5f + 0.25f
+                b.addSlopedBox(0f, cabinY, -0.10f, w - 0.14f, w - 0.36f, 0.50f, l * 0.54f, l * 0.40f, 0.10f, 0.15f, 0.23f)
+                b.addBox(0f, cabinY + 0.25f, -0.10f, w - 0.35f, 0.05f, l * 0.38f, r, g, bl)
+                b.addBox(-w * 0.34f, 0.42f, l * 0.50f + 0.01f, 0.28f, 0.12f, 0.05f, 1.0f, 0.94f, 0.80f)
+                b.addBox(w * 0.34f, 0.42f, l * 0.50f + 0.01f, 0.28f, 0.12f, 0.05f, 1.0f, 0.94f, 0.80f)
+                b.addBox(-w * 0.34f, 0.44f, -l * 0.50f - 0.015f, 0.32f, 0.13f, 0.05f, 1.12f, 0.10f, 0.10f)
+                b.addBox(w * 0.34f, 0.44f, -l * 0.50f - 0.015f, 0.32f, 0.13f, 0.05f, 1.12f, 0.10f, 0.10f)
+                b.addBox(0f, 0.32f, -l * 0.50f - 0.02f, 0.40f, 0.10f, 0.04f, 0.95f, 0.96f, 0.98f)
+                addDetailedWheels(b, w * 0.48f, l * 0.31f, sportyRims = false)
+            }
+
+            else -> {
+                // SAMAND, PEUGEOT_405, PEUGEOT_PARS, DENA with sculpted hoods & distinct trims
+                val isDena = type == CivilianCarType.DENA
+                val isPars = type == CivilianCarType.PEUGEOT_PARS
+                val isSamand = type == CivilianCarType.SAMAND
+                val h = 0.48f * type.heightScale
+                b.addBox(0f, 0.40f, 0f, w, h, l, r, g, bl)
+                b.addBox(0f, 0.18f, 0f, w + 0.03f, 0.09f, l - 0.1f, 0.10f, 0.12f, 0.16f)
+
+                // Signature side molding strip on 405/Pars
+                if (!isDena) {
+                    b.addBox(-w * 0.5f - 0.01f, 0.36f, 0f, 0.03f, 0.06f, l * 0.65f, 0.12f, 0.13f, 0.16f)
+                    b.addBox(w * 0.5f + 0.01f, 0.36f, 0f, 0.03f, 0.06f, l * 0.65f, 0.12f, 0.13f, 0.16f)
+                }
+
+                // Sculpted hood & decklid
+                val deckY = 0.40f + h * 0.5f + 0.035f
+                b.addSlopedBox(0f, deckY, l * 0.27f, w - 0.06f, w - 0.22f, 0.08f, l * 0.32f, l * 0.25f, r, g, bl)
+
+                val cabinY = 0.40f + h * 0.5f + 0.26f * type.heightScale
+                b.addSlopedBox(0f, cabinY, -0.18f * type.lengthScale, w - 0.16f, w - 0.46f, 0.52f * type.heightScale, l * 0.52f, l * 0.34f, 0.10f, 0.15f, 0.23f)
+                b.addBox(0f, cabinY + 0.26f * type.heightScale, -0.20f * type.lengthScale, w - 0.46f, 0.06f, l * 0.32f, r, g, bl)
+
+                // Mirrors
+                b.addBox(-w * 0.5f - 0.08f, cabinY - 0.12f, 0.38f * type.lengthScale, 0.16f, 0.09f, 0.12f, r, g, bl)
+                b.addBox(w * 0.5f + 0.08f, cabinY - 0.12f, 0.38f * type.lengthScale, 0.16f, 0.09f, 0.12f, r, g, bl)
+
+                // Unique front grilles + LED headlights
+                b.addBox(0f, 0.41f, l * 0.50f + 0.01f, w * 0.42f, 0.16f, 0.04f, if (isDena) 0.09f else 0.15f, 0.16f, 0.20f)
+                if (isPars || isSamand) {
+                    b.addBox(0f, 0.43f, l * 0.50f + 0.02f, w * 0.36f, 0.035f, 0.02f, 0.84f, 0.88f, 0.94f)
+                }
+                b.addBox(-w * 0.34f, 0.44f, l * 0.50f + 0.01f, 0.32f, 0.12f, 0.05f, 1.08f, 0.98f, 0.82f)
+                b.addBox(w * 0.34f, 0.44f, l * 0.50f + 0.01f, 0.32f, 0.12f, 0.05f, 1.08f, 0.98f, 0.82f)
+
+                // Taillights + Iranian plate
+                b.addBox(-w * 0.34f, 0.46f, -l * 0.50f - 0.02f, 0.38f, 0.13f, 0.05f, 1.15f, 0.10f, 0.10f)
+                b.addBox(w * 0.34f, 0.46f, -l * 0.50f - 0.02f, 0.38f, 0.13f, 0.05f, 1.15f, 0.10f, 0.10f)
+                b.addBox(0f, 0.34f, -l * 0.50f - 0.025f, 0.44f, 0.11f, 0.04f, 0.95f, 0.96f, 0.98f)
+                b.addBox(0f, 0.21f, -l * 0.50f - 0.02f, w + 0.02f, 0.15f, 0.08f, 0.12f, 0.14f, 0.18f)
+
+                if (isDena || isPars) {
+                    b.addBox(0f, 0.42f + h * 0.5f + 0.18f, -l * 0.44f, w - 0.12f, 0.05f, 0.22f, r * 0.72f, g * 0.72f, bl * 0.72f)
+                }
+                addDetailedWheels(b, w * 0.48f, l * 0.31f, sportyRims = isDena || isPars)
+            }
         }
         return b.build()
     }
 
+    // --- Road Obstacles ---
+
+    fun buildTrafficConeMesh(): ColorMesh {
+        val b = MeshBuilder()
+        b.addBox(0f, 0.04f, 0f, 0.62f, 0.08f, 0.62f, 0.10f, 0.11f, 0.13f)
+        b.addCylinderY(0f, 0.24f, 0f, 0.24f, 0.16f, 0.32f, 8, 1.0f, 0.42f, 0.05f)
+        b.addCylinderY(0f, 0.48f, 0f, 0.16f, 0.11f, 0.18f, 8, 0.96f, 0.97f, 0.98f)
+        b.addCylinderY(0f, 0.68f, 0f, 0.11f, 0.04f, 0.22f, 8, 1.0f, 0.42f, 0.05f)
+        return b.build()
+    }
+
+    fun buildJerseyBarrierMesh(): ColorMesh {
+        val b = MeshBuilder()
+        // Concrete New Jersey barrier with yellow/black hazard stripes + top amber beacon
+        b.addSlopedBox(0f, 0.46f, 0f, 1.78f, 1.55f, 0.92f, 0.74f, 0.34f, 0.88f, 0.70f, 0.12f)
+        b.addBox(-0.45f, 0.48f, 0f, 0.30f, 0.76f, 0.46f, 0.14f, 0.15f, 0.18f)
+        b.addBox(0.45f, 0.48f, 0f, 0.30f, 0.76f, 0.46f, 0.14f, 0.15f, 0.18f)
+        b.addBox(0f, 1.02f, 0f, 0.22f, 0.18f, 0.22f, 1.18f, 0.62f, 0.08f)
+        return b.build()
+    }
+
+    fun buildRoadworkSignMesh(): ColorMesh {
+        val b = MeshBuilder()
+        b.addBox(-0.55f, 0.55f, 0f, 0.10f, 1.10f, 0.45f, 0.95f, 0.35f, 0.10f)
+        b.addBox(0.55f, 0.55f, 0f, 0.10f, 1.10f, 0.45f, 0.95f, 0.35f, 0.10f)
+        b.addBox(0f, 0.98f, 0f, 1.38f, 0.62f, 0.12f, 1.0f, 0.82f, 0.12f)
+        b.addBox(0f, 0.98f, -0.07f, 1.18f, 0.16f, 0.04f, 0.88f, 0.12f, 0.12f)
+        b.addBox(0f, 0.35f, 0f, 1.32f, 0.22f, 0.10f, 0.96f, 0.96f, 0.98f)
+        return b.build()
+    }
+
+    // --- Iranian Landmarks & Environment Props ---
+
     fun buildLampPostMesh(): ColorMesh {
         val b = MeshBuilder()
-        b.addBox(0f, 2.8f, 0f, 0.16f, 5.6f, 0.16f, 0.38f, 0.43f, 0.52f)
-        b.addBox(-0.6f, 5.55f, 0f, 1.35f, 0.14f, 0.16f, 0.42f, 0.46f, 0.55f)
-        b.addBox(-1.15f, 5.42f, 0f, 0.48f, 0.14f, 0.32f, 1.0f, 0.88f, 0.52f)
+        b.addBox(0f, 2.8f, 0f, 0.16f, 5.6f, 0.16f, 0.36f, 0.42f, 0.52f)
+        b.addBox(-0.6f, 5.55f, 0f, 1.35f, 0.14f, 0.16f, 0.40f, 0.46f, 0.56f)
+        b.addBox(-1.15f, 5.42f, 0f, 0.48f, 0.14f, 0.32f, 1.15f, 0.95f, 0.58f)
         return b.build()
     }
 
@@ -491,43 +506,159 @@ object MeshFactory {
         return b.build()
     }
 
-    fun buildPineTreeMesh(): ColorMesh {
+    fun buildTrafficLightMesh(): ColorMesh {
         val b = MeshBuilder()
-        b.addBox(0f, 1.1f, 0f, 0.38f, 2.2f, 0.38f, 0.35f, 0.22f, 0.14f)
-        b.addSlopedBox(0f, 2.9f, 0f, 2.6f, 0.4f, 2.2f, 2.6f, 0.4f, 0.09f, 0.36f, 0.18f)
-        b.addSlopedBox(0f, 4.3f, 0f, 1.9f, 0.15f, 1.8f, 1.9f, 0.15f, 0.12f, 0.45f, 0.22f)
+        b.addBox(0f, 2.5f, 0f, 0.20f, 5.0f, 0.20f, 0.24f, 0.28f, 0.34f)
+        b.addBox(-1.1f, 4.9f, 0f, 2.3f, 0.18f, 0.18f, 0.24f, 0.28f, 0.34f)
+        b.addBox(-1.7f, 4.55f, 0f, 0.42f, 1.10f, 0.32f, 0.12f, 0.14f, 0.18f)
+        b.addBox(-1.7f, 4.86f, -0.17f, 0.22f, 0.22f, 0.04f, 1.18f, 0.15f, 0.15f)
+        b.addBox(-1.7f, 4.56f, -0.17f, 0.22f, 0.22f, 0.04f, 1.12f, 0.78f, 0.10f)
+        b.addBox(-1.7f, 4.26f, -0.17f, 0.22f, 0.22f, 0.04f, 0.15f, 1.12f, 0.42f)
         return b.build()
     }
 
-    fun buildCityTowerMesh(isIsfahan: Boolean): ColorMesh {
+    fun buildBrtBusStopMesh(): ColorMesh {
         val b = MeshBuilder()
-        if (isIsfahan) {
-            b.addBox(0f, 2.5f, 0f, 5.5f, 5.0f, 5.0f, 0.82f, 0.72f, 0.55f)
-            b.addSlopedBox(0f, 6.4f, 0f, 4.0f, 0.8f, 2.8f, 4.0f, 0.8f, 0.05f, 0.68f, 0.74f)
-            b.addBox(-3.6f, 5.2f, 0f, 0.9f, 10.4f, 0.9f, 0.78f, 0.68f, 0.52f)
-            b.addBox(3.6f, 5.2f, 0f, 0.9f, 10.4f, 0.9f, 0.78f, 0.68f, 0.52f)
-        } else {
-            b.addBox(0f, 6.5f, 0f, 4.6f, 13.0f, 4.6f, 0.18f, 0.23f, 0.35f)
-            b.addBox(0f, 6.8f, -2.35f, 3.4f, 10.5f, 0.1f, 0.32f, 0.58f, 0.86f)
-            b.addBox(0f, 13.1f, 0f, 2.4f, 0.4f, 2.4f, 0.95f, 0.32f, 0.32f)
+        b.addBox(0f, 0.12f, 0f, 2.6f, 0.24f, 7.2f, 0.42f, 0.46f, 0.52f)
+        b.addBox(-1.05f, 1.45f, -3.1f, 0.16f, 2.5f, 0.16f, 0.85f, 0.16f, 0.18f)
+        b.addBox(-1.05f, 1.45f, 3.1f, 0.16f, 2.5f, 0.16f, 0.85f, 0.16f, 0.18f)
+        b.addBox(0f, 2.75f, 0f, 2.8f, 0.18f, 7.6f, 0.88f, 0.18f, 0.20f)
+        b.addBox(-1.0f, 1.35f, 0f, 0.08f, 2.2f, 5.8f, 0.35f, 0.65f, 0.88f)
+        b.addBox(-0.4f, 0.58f, 0f, 0.55f, 0.12f, 3.6f, 0.92f, 0.76f, 0.18f)
+        return b.build()
+    }
+
+    fun buildIranianShopBuildingMesh(): ColorMesh {
+        val b = MeshBuilder()
+        // Warm cream/brick Iranian apartment + ground floor shopfront with striped awning
+        b.addBox(0f, 4.6f, 0f, 6.2f, 9.2f, 6.4f, 0.76f, 0.70f, 0.60f)
+        // Roof parapet
+        b.addBox(0f, 9.35f, 0f, 6.5f, 0.4f, 6.7f, 0.48f, 0.44f, 0.40f)
+        // Ground-floor shopfront glowing glass + awning
+        b.addBox(-3.12f, 1.4f, 0f, 0.06f, 2.4f, 4.8f, 0.95f, 0.82f, 0.45f)
+        b.addSlopedBox(-3.55f, 2.75f, 0f, 1.1f, 0.2f, 0.45f, 5.2f, 5.2f, 0.88f, 0.20f, 0.18f)
+        // Lit upper apartment windows
+        for (floorY in floatArrayOf(4.6f, 7.0f)) {
+            b.addBox(-3.12f, floorY, -1.6f, 0.06f, 1.2f, 1.5f, 0.32f, 0.64f, 0.90f)
+            b.addBox(-3.12f, floorY, 1.6f, 0.06f, 1.2f, 1.5f, 0.96f, 0.86f, 0.48f)
         }
+        return b.build()
+    }
+
+    fun buildMiladTowerMesh(): ColorMesh {
+        val b = MeshBuilder()
+        // Concrete fluted base & shaft
+        b.addCylinderY(0f, 8f, 0f, 3.2f, 1.6f, 16f, 8, 0.72f, 0.75f, 0.80f)
+        // Iconic multi-deck golden/turquoise gondola head
+        b.addCylinderY(0f, 17.5f, 0f, 2.6f, 4.2f, 3.2f, 8, 0.18f, 0.44f, 0.72f)
+        b.addCylinderY(0f, 20.0f, 0f, 4.0f, 1.4f, 2.2f, 8, 0.88f, 0.76f, 0.35f)
+        // Tall antenna mast + red beacon
+        b.addCylinderY(0f, 25.5f, 0f, 0.45f, 0.12f, 9.0f, 6, 0.86f, 0.88f, 0.92f)
+        b.addBox(0f, 30.2f, 0f, 0.45f, 0.45f, 0.45f, 1.15f, 0.15f, 0.15f)
+        return b.build()
+    }
+
+    fun buildAzadiArchMesh(): ColorMesh {
+        val b = MeshBuilder()
+        b.addBox(-3.2f, 3.2f, 0f, 2.2f, 6.4f, 3.0f, 0.94f, 0.95f, 0.96f)
+        b.addBox(3.2f, 3.2f, 0f, 2.2f, 6.4f, 3.0f, 0.94f, 0.95f, 0.96f)
+        b.addSlopedBox(0f, 7.6f, 0f, 8.8f, 4.4f, 2.6f, 3.0f, 2.4f, 0.96f, 0.96f, 0.98f)
+        b.addBox(0f, 9.8f, 0f, 3.2f, 2.2f, 2.0f, 0.20f, 0.62f, 0.78f)
+        return b.build()
+    }
+
+    fun buildTollBoothArchMesh(): ColorMesh {
+        val b = MeshBuilder()
+        b.addBox(-6.0f, 2.2f, 0f, 0.9f, 4.4f, 2.2f, 0.90f, 0.46f, 0.12f)
+        b.addBox(6.0f, 2.2f, 0f, 0.9f, 4.4f, 2.2f, 0.90f, 0.46f, 0.12f)
+        b.addBox(0f, 5.2f, 0f, 14.0f, 1.2f, 2.8f, 0.10f, 0.48f, 0.34f)
+        b.addBox(0f, 5.85f, 0f, 13.6f, 0.22f, 2.9f, 0.98f, 0.80f, 0.20f)
+        return b.build()
+    }
+
+    fun buildIsfahanMosqueMesh(): ColorMesh {
+        val b = MeshBuilder()
+        // Sand-brick facade + pointed iwan portal
+        b.addBox(0f, 2.8f, 0f, 7.6f, 5.6f, 6.2f, 0.84f, 0.72f, 0.52f)
+        b.addBox(0f, 3.6f, -3.15f, 3.4f, 4.4f, 0.15f, 0.08f, 0.54f, 0.70f)
+        // Turquoise dome
+        b.addCylinderY(0f, 7.2f, 0f, 2.7f, 1.6f, 2.8f, 10, 0.06f, 0.72f, 0.78f)
+        b.addCylinderY(0f, 9.1f, 0f, 1.6f, 0.15f, 1.4f, 10, 0.08f, 0.80f, 0.84f)
+        // Twin minarets with turquoise bands
+        b.addCylinderY(-4.6f, 5.8f, 0f, 0.65f, 0.52f, 11.6f, 8, 0.82f, 0.70f, 0.52f)
+        b.addCylinderY(4.6f, 5.8f, 0f, 0.65f, 0.52f, 11.6f, 8, 0.82f, 0.70f, 0.52f)
+        b.addCylinderY(-4.6f, 11.8f, 0f, 0.75f, 0.15f, 1.6f, 8, 0.06f, 0.74f, 0.80f)
+        b.addCylinderY(4.6f, 11.8f, 0f, 0.75f, 0.15f, 1.6f, 8, 0.06f, 0.74f, 0.80f)
+        return b.build()
+    }
+
+    fun buildIsfahanBridgeMesh(): ColorMesh {
+        val b = MeshBuilder()
+        for (zOff in floatArrayOf(-5f, 0f, 5f)) {
+            b.addBox(0f, 1.8f, zOff, 2.2f, 3.6f, 1.8f, 0.80f, 0.68f, 0.50f)
+        }
+        b.addBox(0f, 4.0f, 0f, 2.4f, 1.4f, 13.0f, 0.84f, 0.72f, 0.54f)
+        b.addBox(0f, 4.9f, 0f, 2.5f, 0.45f, 13.2f, 0.08f, 0.62f, 0.70f)
+        return b.build()
+    }
+
+    fun buildNorthernStallMesh(): ColorMesh {
+        val b = MeshBuilder()
+        // Chalous roadside wood stall ("دکه بلال و چای") with warm lamp
+        b.addBox(0f, 1.3f, 0f, 3.4f, 2.6f, 4.2f, 0.54f, 0.34f, 0.18f)
+        b.addSlopedBox(0f, 3.15f, 0f, 4.2f, 0.5f, 1.3f, 4.8f, 1.2f, 0.76f, 0.20f, 0.16f)
+        b.addBox(-1.74f, 1.2f, 0f, 0.08f, 1.1f, 2.8f, 1.0f, 0.82f, 0.35f)
+        return b.build()
+    }
+
+    fun buildPineTreeMesh(): ColorMesh {
+        val b = MeshBuilder()
+        b.addBox(0f, 1.3f, 0f, 0.42f, 2.6f, 0.42f, 0.36f, 0.22f, 0.14f)
+        b.addCylinderY(0f, 3.2f, 0f, 1.9f, 0.45f, 2.5f, 7, 0.08f, 0.36f, 0.17f)
+        b.addCylinderY(0f, 4.9f, 0f, 1.4f, 0.12f, 2.2f, 7, 0.12f, 0.46f, 0.21f)
+        return b.build()
+    }
+
+    fun buildPlaneTreeMesh(): ColorMesh {
+        val b = MeshBuilder()
+        b.addBox(0f, 1.6f, 0f, 0.46f, 3.2f, 0.46f, 0.48f, 0.38f, 0.28f)
+        b.addCylinderY(0f, 3.9f, 0f, 2.1f, 1.6f, 2.4f, 8, 0.18f, 0.54f, 0.22f)
+        return b.build()
+    }
+
+    fun buildYazdWindcatcherMesh(): ColorMesh {
+        val b = MeshBuilder()
+        // Mudbrick house + Badgir windcatcher tower
+        b.addBox(0f, 2.0f, 0f, 5.4f, 4.0f, 5.6f, 0.78f, 0.62f, 0.42f)
+        b.addCylinderY(0f, 4.3f, 0f, 2.2f, 0.4f, 1.4f, 8, 0.82f, 0.66f, 0.46f)
+        b.addBox(1.4f, 5.6f, 0f, 1.6f, 3.8f, 1.6f, 0.76f, 0.58f, 0.38f)
+        b.addBox(1.4f, 5.8f, 0f, 1.7f, 1.4f, 0.42f, 0.32f, 0.24f, 0.16f)
+        return b.build()
+    }
+
+    fun buildPalmTreeMesh(): ColorMesh {
+        val b = MeshBuilder()
+        b.addCylinderY(0f, 2.6f, 0f, 0.38f, 0.24f, 5.2f, 6, 0.46f, 0.32f, 0.18f)
+        b.addBox(0f, 5.2f, 0f, 3.4f, 0.35f, 0.8f, 0.18f, 0.54f, 0.18f)
+        b.addBox(0f, 5.2f, 0f, 0.8f, 0.35f, 3.4f, 0.16f, 0.50f, 0.16f)
+        b.addBox(0f, 5.5f, 0f, 2.2f, 0.30f, 2.2f, 0.22f, 0.60f, 0.20f)
         return b.build()
     }
 
     fun buildMountainRidgeMesh(isDesert: Boolean): ColorMesh {
         val b = MeshBuilder()
         if (isDesert) {
-            b.addSlopedBox(0f, 3.5f, 0f, 16f, 4.5f, 7.0f, 12f, 3.5f, 0.62f, 0.44f, 0.28f)
+            b.addSlopedBox(0f, 4.0f, 0f, 18f, 5.5f, 8.0f, 14f, 4.0f, 0.66f, 0.46f, 0.28f)
         } else {
-            b.addSlopedBox(0f, 6.5f, 0f, 22f, 3.5f, 13.0f, 16f, 2.5f, 0.20f, 0.26f, 0.36f)
-            b.addSlopedBox(0f, 11.5f, 0f, 7.2f, 1.0f, 3.5f, 5.4f, 0.8f, 0.86f, 0.90f, 0.96f)
+            b.addSlopedBox(0f, 7.5f, 0f, 24f, 4.2f, 15.0f, 18f, 3.2f, 0.20f, 0.27f, 0.38f)
+            b.addSlopedBox(0f, 13.5f, 0f, 8.6f, 1.0f, 4.2f, 6.4f, 0.9f, 0.92f, 0.95f, 1.0f)
         }
         return b.build()
     }
 
     fun buildDesertRockMesh(): ColorMesh {
         val b = MeshBuilder()
-        b.addSlopedBox(0f, 1.8f, 0f, 5.2f, 2.6f, 3.6f, 4.5f, 2.2f, 0.65f, 0.45f, 0.28f)
+        b.addSlopedBox(0f, 2.1f, 0f, 5.6f, 2.8f, 4.2f, 4.8f, 2.2f, 0.68f, 0.46f, 0.28f)
         return b.build()
     }
 
@@ -540,12 +671,12 @@ object MeshFactory {
     }
 
     private fun addDetailedWheels(b: MeshBuilder, offsetX: Float, offsetZ: Float, sportyRims: Boolean) {
-        val rimR = if (sportyRims) 0.86f else 0.72f
-        val rimG = if (sportyRims) 0.88f else 0.75f
-        val rimB = if (sportyRims) 0.94f else 0.80f
-        b.addWheelCylinder(-offsetX, 0.28f, offsetZ, 0.30f, 0.24f, 0.09f, 0.10f, 0.12f, rimR, rimG, rimB)
-        b.addWheelCylinder(offsetX, 0.28f, offsetZ, 0.30f, 0.24f, 0.09f, 0.10f, 0.12f, rimR, rimG, rimB)
-        b.addWheelCylinder(-offsetX, 0.28f, -offsetZ, 0.30f, 0.24f, 0.09f, 0.10f, 0.12f, rimR, rimG, rimB)
-        b.addWheelCylinder(offsetX, 0.28f, -offsetZ, 0.30f, 0.24f, 0.09f, 0.10f, 0.12f, rimR, rimG, rimB)
+        val rimR = if (sportyRims) 0.88f else 0.74f
+        val rimG = if (sportyRims) 0.90f else 0.77f
+        val rimB = if (sportyRims) 0.96f else 0.82f
+        b.addWheelCylinder(-offsetX, 0.28f, offsetZ, 0.30f, 0.24f, 0.08f, 0.09f, 0.11f, rimR, rimG, rimB)
+        b.addWheelCylinder(offsetX, 0.28f, offsetZ, 0.30f, 0.24f, 0.08f, 0.09f, 0.11f, rimR, rimG, rimB)
+        b.addWheelCylinder(-offsetX, 0.28f, -offsetZ, 0.30f, 0.24f, 0.08f, 0.09f, 0.11f, rimR, rimG, rimB)
+        b.addWheelCylinder(offsetX, 0.28f, -offsetZ, 0.30f, 0.24f, 0.08f, 0.09f, 0.11f, rimR, rimG, rimB)
     }
 }

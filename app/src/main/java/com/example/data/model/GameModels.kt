@@ -3,14 +3,70 @@ package com.example.data.model
 enum class EnvironmentType(
     val titleFa: String,
     val highwaySignText: String,
+    val highwaySigns: List<String>,
     val roadTintHex: Long,
     val shoulderTintHex: Long,
 ) {
-    TEHRAN_HIGHWAY("بزرگراه همت - تهران", "تهران • همت شرق", 0xFF282D38, 0xFF3E4552),
-    KARAJ_HIGHWAY("اتوبان تهران - کرج", "کرج • ۱۵ کیلومتر", 0xFF2B303A, 0xFF474E5A),
-    NORTH_FOREST_FOG("جاده چالوس و شمال", "چالوس • جاده جنگلی", 0xFF232B2E, 0xFF294635),
-    DESERT_HIGHWAY("جاده کویر مرکزی", "یزد • کاشان", 0xFF342E28, 0xFF9C7A4D),
-    ISFAHAN_BOULEVARD("بزرگراه زاینده‌رود اصفهان", "اصفهان • پل خواجو", 0xFF2C3038, 0xFF6B5C49),
+    TEHRAN_HIGHWAY(
+        titleFa = "بزرگراه همت - تهران",
+        highwaySignText = "تهران • همت شرق",
+        highwaySigns = listOf(
+            "تهران • همت شرق | خروجی کردستان",
+            "بزرگراه نیایش • برج میلاد ۲ کیلومتر",
+            "میدان آزادی • کنترل سرعت ۱۱۰",
+            "پلیس بزرگراه • بستن کمربند الزامی است",
+        ),
+        roadTintHex = 0xFF282D38,
+        shoulderTintHex = 0xFF3E4552,
+    ),
+    KARAJ_HIGHWAY(
+        titleFa = "اتوبان تهران - کرج",
+        highwaySignText = "کرج • ۱۵ کیلومتر",
+        highwaySigns = listOf(
+            "کرج • ۱۵ کیلومتر | عوارضی ۲ کیلومتر",
+            "تهران • آزادراه کرج | لاین سبقت",
+            "چیتگر • گرمدره | سرعت مجاز ۱۲۰",
+            "واحد گشت راهور • فاصله ایمنی را رعایت کنید",
+        ),
+        roadTintHex = 0xFF2B303A,
+        shoulderTintHex = 0xFF474E5A,
+    ),
+    NORTH_FOREST_FOG(
+        titleFa = "جاده چالوس و شمال",
+        highwaySignText = "چالوس • جاده جنگلی",
+        highwaySigns = listOf(
+            "چالوس • پیچ‌های خطرناک | احتیاط",
+            "مرزن‌آباد • جاده جنگلی مه آلود",
+            "تونل کندوان • روشن کردن چراغ الزامی",
+            "رشت • نوشهر | با دنده سنگین برانید",
+        ),
+        roadTintHex = 0xFF232B2E,
+        shoulderTintHex = 0xFF294635,
+    ),
+    DESERT_HIGHWAY(
+        titleFa = "جاده کویر مرکزی",
+        highwaySignText = "یزد • کاشان",
+        highwaySigns = listOf(
+            "یزد • شهر بادگیرها | ۳۵ کیلومتر",
+            "کاشان • استراحتگاه کاروانسرا ۵ کیلومتر",
+            "جاده کویر مرکزی • طوفان شن محتمل",
+            "سمنان • نائین | سوخت‌گیری پیش رو",
+        ),
+        roadTintHex = 0xFF342E28,
+        shoulderTintHex = 0xFF9C7A4D,
+    ),
+    ISFAHAN_BOULEVARD(
+        titleFa = "بزرگراه زاینده‌رود اصفهان",
+        highwaySignText = "اصفهان • پل خواجو",
+        highwaySigns = listOf(
+            "اصفهان • پل خواجو | سی‌وسه‌پل",
+            "میدان نقش جهان • بلوار چهارباغ",
+            "کنارگذر زاینده‌رود • سرعت مجاز ۹۰",
+            "اصفهان نصف جهان • خوش آمدید",
+        ),
+        roadTintHex = 0xFF2C3038,
+        shoulderTintHex = 0xFF6B5C49,
+    ),
 }
 
 enum class WeatherType(val titleFa: String) {
@@ -39,10 +95,12 @@ enum class CivilianCarType(
 ) {
     PEYKAN("پیکان کلاسیک", 0.96f, 0.92f, 0.95f),
     PRIDE("پراید شهری", 0.88f, 0.86f, 0.90f),
+    PEUGEOT_206("پژو ۲۰۶ هاچ‌بک", 0.89f, 0.91f, 0.92f),
     SAMAND("سمند سدان", 1.04f, 0.98f, 0.98f),
     PEUGEOT_405("پژو ۴۰۵", 1.00f, 0.96f, 0.94f),
     PEUGEOT_PARS("پژو پارس", 1.03f, 0.98f, 0.95f),
     DENA("دنا اسپرت", 1.06f, 1.00f, 0.93f),
+    VANET_PICKUP("وانت نیسان آبی", 1.16f, 1.04f, 1.15f),
     CARGO_TRUCK("کامیونت باری", 1.50f, 1.15f, 1.55f),
 }
 

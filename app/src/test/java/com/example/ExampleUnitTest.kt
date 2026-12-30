@@ -81,5 +81,20 @@ class ExampleUnitTest {
         sim.playerSpeedMs = sim.suspectSpeedMs + 18f
         sim.step(0.02f)
         assertTrue("Expected suspect HP to drop after ramming", sim.suspectHp < initialHp)
+
+        // Verify road curves, elevation changes, and obstacles exist
+        assertTrue("Expected road obstacles to spawn", sim.obstacles.isNotEmpty())
+        val h1 = sim.roadHeightAt(20f)
+        val h2 = sim.roadHeightAt(110f)
+        assertTrue("Expected varied hill elevations along highway", kotlin.math.abs(h1 - h2) > 1.5f)
+        val c1 = sim.roadCurveAt(30f)
+        val c2 = sim.roadCurveAt(120f)
+        assertTrue("Expected road curves along highway", kotlin.math.abs(c1 - c2) > 1.0f)
+
+        // Verify suspect emits fire/smoke when damaged below 65% HP
+        sim.suspectHp = mission.suspectMaxHp * 0.4f
+        sim.sparks.clear()
+        repeat(15) { sim.step(0.02f) }
+        assertTrue("Expected fire/smoke behind damaged suspect car", sim.sparks.any { it.isFlame || it.isSmoke })
     }
 }
