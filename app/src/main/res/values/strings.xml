@@ -21,6 +21,8 @@
     <string name="hud_pause">توقف</string>
     <string name="mission_briefing_start">شروع عملیات</string>
     <string name="result_victory">مظنون متوقف شد!</string>
+    <string name="result_arrest_scene_desc">صحنه دستگیری مظنون</string>
+    <string name="result_arrest_badge">دستگیر شد!</string>
     <string name="result_failed">مظنون فرار کرد!</string>
     <string name="result_next_mission">مرحله بعدی</string>
     <string name="result_retry">تلاش مجدد</string>

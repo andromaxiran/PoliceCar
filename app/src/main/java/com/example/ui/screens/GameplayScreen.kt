@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -23,8 +24,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -58,15 +62,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
 import com.example.R
 import com.example.audio.ArcadeSoundEngine
 import com.example.data.local.GameSnapshot
@@ -539,6 +548,55 @@ fun GameplayScreen(
                 accent = if (won) EmeraldSuccess else SirenRed,
             ) {
                 if (won) {
+                    val arrestPreviewPainter = if (LocalInspectionMode.current) {
+                        painterResource(R.drawable.img_arrest_scene)
+                    } else {
+                        null
+                    }
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .aspectRatio(16f / 9f)
+                            .clip(RoundedCornerShape(16.dp))
+                            .border(1.5.dp, PersianGold.copy(alpha = 0.85f), RoundedCornerShape(16.dp))
+                            .testTag("arrest_scene_image"),
+                    ) {
+                        AsyncImage(
+                            model = R.drawable.img_arrest_scene,
+                            contentDescription = stringResource(R.string.result_arrest_scene_desc),
+                            placeholder = arrestPreviewPainter,
+                            error = arrestPreviewPainter,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(
+                                    Brush.verticalGradient(
+                                        0.55f to Color.Transparent,
+                                        1.0f to MidnightAsphalt.copy(alpha = 0.72f),
+                                    ),
+                                ),
+                        )
+                        Surface(
+                            shape = RoundedCornerShape(8.dp),
+                            color = SirenRed.copy(alpha = 0.92f),
+                            modifier = Modifier
+                                .align(Alignment.BottomStart)
+                                .padding(8.dp)
+                                .border(1.dp, PersianGold, RoundedCornerShape(8.dp)),
+                        ) {
+                            Text(
+                                text = stringResource(R.string.result_arrest_badge),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = Color.White,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                            )
+                        }
+                    }
+
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         modifier = Modifier.align(Alignment.CenterHorizontally),
@@ -677,10 +735,13 @@ private fun OverlayModalCard(
             color = ElevatedCard,
             modifier = Modifier
                 .fillMaxWidth()
+                .widthIn(max = 520.dp)
                 .border(2.dp, accent.copy(alpha = 0.8f), RoundedCornerShape(24.dp)),
         ) {
             Column(
-                modifier = Modifier.padding(20.dp),
+                modifier = Modifier
+                    .verticalScroll(rememberScrollState())
+                    .padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 content = {
