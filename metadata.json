@@ -1,0 +1,6 @@
+{
+  "name": "تعقیب داغ",
+  "description": "بازی آرکید سه‌بعدی تعقیب و گریز پلیسی در بزرگراه‌های ایران با دیالوگ‌های طنز فارسی، ۳۰ مرحله و خودروهای قابل ارتقا",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

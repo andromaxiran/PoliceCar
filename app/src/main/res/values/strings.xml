@@ -1,0 +1,32 @@
+<resources>
+    <string name="app_name">تعقیب داغ</string>
+    <string name="app_subtitle">عملیات تعقیب و گریز بزرگراهی</string>
+    <string name="menu_start_game">شروع بازی</string>
+    <string name="menu_mission_select">انتخاب مرحله</string>
+    <string name="menu_garage">پارکینگ</string>
+    <string name="menu_upgrades">ارتقای خودرو</string>
+    <string name="menu_settings">تنظیمات</string>
+    <string name="menu_store">فروشگاه</string>
+    <string name="menu_exit">خروج</string>
+    <string name="common_back">بازگشت</string>
+    <string name="common_coin_unit">سکه</string>
+    <string name="common_locked">قفل</string>
+    <string name="common_selected">انتخاب شده</string>
+    <string name="common_select">انتخاب خودرو</string>
+    <string name="hud_speed_unit">کیلومتر</string>
+    <string name="hud_suspect_hp">سلامت خودروی مظنون</string>
+    <string name="hud_distance">فاصله تا مظنون</string>
+    <string name="hud_nitro">نیترو</string>
+    <string name="hud_siren">آژیر</string>
+    <string name="hud_pause">توقف</string>
+    <string name="mission_briefing_start">شروع عملیات</string>
+    <string name="result_victory">مظنون متوقف شد!</string>
+    <string name="result_failed">مظنون فرار کرد!</string>
+    <string name="result_next_mission">مرحله بعدی</string>
+    <string name="result_retry">تلاش مجدد</string>
+    <string name="result_main_menu">منوی اصلی</string>
+    <string name="exit_dialog_title">خروج از تعقیب داغ</string>
+    <string name="exit_dialog_message">آیا مطمئن هستید که می‌خواهید از بازی خارج شوید؟</string>
+    <string name="exit_dialog_confirm">بله، خروج</string>
+    <string name="exit_dialog_cancel">ادامه بازی</string>
+</resources>
