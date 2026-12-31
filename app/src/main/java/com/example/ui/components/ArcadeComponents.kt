@@ -259,14 +259,19 @@ fun VehiclePreviewCanvas(
             cornerRadius = CornerRadius(16f, 16f),
         )
 
-        // Chrome beltline for Benz Elegance
+        // Chrome beltline & door accents for Benz Elegance vs dark molding for Samand LX
         if (isBenz) {
             drawRect(
                 color = Color(0xFFDDE5F0),
                 topLeft = Offset(cx - carW * 0.29f, cy - carH * 0.30f),
                 size = Size(carW * 0.54f, 3.5f),
             )
-            // Classic upright Mercedes hood ornament badge
+            drawRect(
+                color = Color(0xFFECF2FA),
+                topLeft = Offset(cx - carW * 0.44f, cy + carH * 0.18f),
+                size = Size(carW * 0.88f, 2.5f),
+            )
+            // Classic upright Mercedes 3-point hood ornament badge
             drawRect(
                 color = Color(0xFFE8EEF7),
                 topLeft = Offset(cx + carW * 0.44f, cy - carH * 0.46f),
@@ -274,8 +279,14 @@ fun VehiclePreviewCanvas(
             )
             drawCircle(
                 color = Color(0xFFFFFFFF),
-                radius = 5f,
+                radius = 5.5f,
                 center = Offset(cx + carW * 0.44f + 2f, cy - carH * 0.47f),
+            )
+        } else {
+            drawRect(
+                color = Color(0xFF1A2230),
+                topLeft = Offset(cx - carW * 0.40f, cy + carH * 0.10f),
+                size = Size(carW * 0.80f, 3.5f),
             )
         }
 
@@ -303,22 +314,40 @@ fun VehiclePreviewCanvas(
             cornerRadius = CornerRadius(5f, 5f),
         )
         drawCircle(
-            color = sirenPhase.copy(alpha = 0.32f),
-            radius = carH * 0.62f,
+            color = sirenPhase.copy(alpha = 0.36f),
+            radius = carH * 0.66f,
             center = Offset(cx - carW * 0.02f, cy - carH * 0.85f),
         )
 
-        // Headlight beam & taillight
+        // Headlight beam & taillight (quad oval halo for Benz Elegance, amber corner for Samand LX)
         drawCircle(
-            color = Color(0xFFFFF59D).copy(alpha = 0.24f),
-            radius = carH * 0.42f,
+            color = Color(0xFFFFF59D).copy(alpha = 0.28f),
+            radius = carH * 0.48f,
             center = Offset(cx + carW * 0.50f, cy - carH * 0.02f),
         )
-        drawCircle(
-            color = Color(0xFFFFE082),
-            radius = carH * 0.14f,
-            center = Offset(cx + carW * 0.47f, cy - carH * 0.02f),
-        )
+        if (isBenz) {
+            drawCircle(
+                color = Color(0xFFFFFFFF),
+                radius = carH * 0.13f,
+                center = Offset(cx + carW * 0.47f, cy - carH * 0.06f),
+            )
+            drawCircle(
+                color = Color(0xFFFFE082),
+                radius = carH * 0.09f,
+                center = Offset(cx + carW * 0.41f, cy - carH * 0.02f),
+            )
+        } else {
+            drawCircle(
+                color = Color(0xFFFFE082),
+                radius = carH * 0.14f,
+                center = Offset(cx + carW * 0.47f, cy - carH * 0.02f),
+            )
+            drawCircle(
+                color = Color(0xFFFFA000),
+                radius = carH * 0.07f,
+                center = Offset(cx + carW * 0.41f, cy - carH * 0.02f),
+            )
+        }
         drawCircle(
             color = SirenRed,
             radius = carH * 0.14f,
@@ -326,15 +355,28 @@ fun VehiclePreviewCanvas(
         )
 
         // Wheels with multi-spoke alloy rims
-        val wheelR = carH * 0.37f
+        val wheelR = carH * 0.38f
         val rearX = cx - carW * 0.30f
         val frontX = cx + carW * 0.30f
         val wheelY = cy + carH * 0.38f
         listOf(rearX, frontX).forEach { wx ->
             drawCircle(color = Color(0xFF0A0E17), radius = wheelR, center = Offset(wx, wheelY))
-            drawCircle(color = Color(0xFFB0BEC5), radius = wheelR * 0.54f, center = Offset(wx, wheelY))
-            drawCircle(color = Color(0xFF263238), radius = wheelR * 0.26f, center = Offset(wx, wheelY))
-            drawCircle(color = Color(0xFFECEFF1), radius = wheelR * 0.12f, center = Offset(wx, wheelY))
+            drawCircle(color = if (isBenz) Color(0xFFD5DEE9) else Color(0xFFB0BEC5), radius = wheelR * 0.58f, center = Offset(wx, wheelY))
+            val spokeCount = if (isBenz) 8 else 5
+            for (s in 0 until spokeCount) {
+                val ang = (s.toFloat() / spokeCount) * Math.PI * 2.0
+                drawLine(
+                    color = Color(0xFF1F2A38),
+                    start = Offset(wx, wheelY),
+                    end = Offset(
+                        wx + kotlin.math.cos(ang).toFloat() * wheelR * 0.54f,
+                        wheelY + kotlin.math.sin(ang).toFloat() * wheelR * 0.54f,
+                    ),
+                    strokeWidth = if (isBenz) 2f else 3f,
+                )
+            }
+            drawCircle(color = Color(0xFF263238), radius = wheelR * 0.22f, center = Offset(wx, wheelY))
+            drawCircle(color = Color(0xFFECEFF1), radius = wheelR * 0.11f, center = Offset(wx, wheelY))
         }
     }
 }

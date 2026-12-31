@@ -143,14 +143,16 @@ class ChaseSimulation(
     @Volatile var nitroPressed = false
 
     // Suspect state
+    val effectiveSuspectMaxHp = mission.suspectMaxHp * 1.35f
     var suspectX = -1.3f
-    var suspectZ = 72f
-    var suspectSpeedMs = (mission.suspectBaseSpeedKmh / 3.6f) * 0.85f
-    var suspectHp = mission.suspectMaxHp
+    var suspectZ = 148f + (mission.number * 2.5f).coerceAtMost(75f)
+    var suspectSpeedMs = mission.suspectBaseSpeedKmh / 3.6f
+    var suspectHp = effectiveSuspectMaxHp
     var suspectTargetLane = 1
     var suspectLaneTimer = 1.8f
     var suspectWobble = 0f
     var suspectDamageFlash = 0f
+    private var suspectEscapeBoostTimer = 0f
 
     // Timer & score
     var timeRemaining = mission.timeLimitSeconds.toFloat()
@@ -333,7 +335,7 @@ class ChaseSimulation(
             playerSpeedMs = (playerSpeedMs + 14f * dt).coerceAtMost(22f)
             playerZ += playerSpeedMs * dt
             wheelSpinDeg = (wheelSpinDeg + playerSpeedMs * dt * 110f) % 360f
-            suspectZ += 25f * dt
+            suspectZ += maxOf(29f, suspectSpeedMs * 0.85f) * dt
             if (countdownTimer <= 0f) {
                 phase = ChasePhase.ACTIVE
             }
@@ -437,29 +439,32 @@ class ChaseSimulation(
     }
 
     private fun updateSuspect(dt: Float) {
+        if (suspectEscapeBoostTimer > 0f) suspectEscapeBoostTimer = (suspectEscapeBoostTimer - dt).coerceAtLeast(0f)
         val gap = suspectZ - playerZ
-        val baseSuspectMs = mission.suspectBaseSpeedKmh / 3.6f
+        val baseSuspectMs = maxOf(mission.suspectBaseSpeedKmh / 3.6f, maxSpeedMs * 0.86f)
         val rubberBand = when {
-            gap > 115f -> -16f
-            gap > 75f -> -7f
-            gap < 16f -> +7f
+            gap > 145f -> -14f
+            gap > 95f -> -5f
+            gap < 18f -> +16f
+            gap < 30f -> +11f
             else -> 0f
         }
-        val hpPenalty = if (suspectHp < mission.suspectMaxHp * 0.35f) -5.0f else 0f
-        val targetSuspectSpeed = (baseSuspectMs + rubberBand + hpPenalty).coerceAtLeast(24f)
-        suspectSpeedMs += (targetSuspectSpeed - suspectSpeedMs) * (dt * 2.5f).coerceAtMost(1f)
+        val escapeBoost = if (suspectEscapeBoostTimer > 0f) 14f else 0f
+        val hpFrac = suspectHp / effectiveSuspectMaxHp
+        val hpPenalty = if (hpFrac < 0.35f) -4.5f else 0f
+        val targetSuspectSpeed = (baseSuspectMs + rubberBand + escapeBoost + hpPenalty).coerceAtLeast(28f)
+        suspectSpeedMs += (targetSuspectSpeed - suspectSpeedMs) * (dt * 2.8f).coerceAtMost(1f)
         suspectZ += suspectSpeedMs * dt
 
         suspectLaneTimer -= dt
         if (suspectLaneTimer <= 0f) {
             suspectTargetLane = rng.nextInt(LANE_CENTERS.size)
-            suspectLaneTimer = 1.4f + rng.nextFloat() * 1.8f
+            suspectLaneTimer = 1.3f + rng.nextFloat() * 1.6f
         }
         val targetX = LANE_CENTERS[suspectTargetLane]
-        suspectX += (targetX - suspectX) * (dt * 3.0f).coerceAtMost(1f)
+        suspectX += (targetX - suspectX) * (dt * 3.4f).coerceAtMost(1f)
         suspectWobble *= (1f - dt * 4f).coerceAtLeast(0f)
 
-        val hpFrac = suspectHp / mission.suspectMaxHp
         if (hpFrac < 0.65f) {
             if (rng.nextFloat() < (0.45f + (0.65f - hpFrac) * 1.8f)) {
                 spawnSuspectFireAndSmoke(hpFrac < 0.35f)
@@ -599,13 +604,13 @@ class ChaseSimulation(
             suspectHp = (suspectHp - damage).coerceAtLeast(0f)
             suspectDamageFlash = 1.0f
             suspectWobble = if (playerX < suspectX) 0.45f else -0.45f
-            suspectZ += 4.2f
-            playerSpeedMs = (playerSpeedMs * 0.84f).coerceAtLeast(22f)
+            suspectZ += 6.5f
+            playerSpeedMs = (playerSpeedMs * 0.80f).coerceAtLeast(22f)
             score += 450
             if (cameraShakeEnabled) cameraShake = 1.0f
             hitFlashAlpha = 0.3f
             spawnImpactSparks((playerX + suspectX) * 0.5f, (playerZ + suspectZ) * 0.5f, 24)
-            spawnSuspectFireAndSmoke(suspectHp < mission.suspectMaxHp * 0.45f)
+            spawnSuspectFireAndSmoke(suspectHp < effectiveSuspectMaxHp * 0.45f)
 
             if (suspectHp <= 0f) {
                 phase = ChasePhase.WON
@@ -614,6 +619,10 @@ class ChaseSimulation(
                 audioCallback?.onSuspectRam(critical = true)
                 audioCallback?.onMissionWin()
             } else {
+                // Suspect bolts forward and weaves to a different lane after taking a hit
+                suspectEscapeBoostTimer = 2.2f
+                suspectTargetLane = (suspectTargetLane + 1 + rng.nextInt(LANE_CENTERS.size - 1)) % LANE_CENTERS.size
+                suspectLaneTimer = 1.6f
                 triggerDialogue(mission.ramCue, 3.2f)
                 audioCallback?.onSuspectRam(critical = damage > 35f)
             }
@@ -729,7 +738,7 @@ class ChaseSimulation(
             countdownSec = kotlin.math.ceil(countdownTimer).toInt().coerceIn(1, 3),
             speedKmh = (playerSpeedMs * 3.6f).toInt(),
             timeRemainingSec = kotlin.math.ceil(timeRemaining).toInt().coerceAtLeast(0),
-            suspectHpFraction = (suspectHp / mission.suspectMaxHp).coerceIn(0f, 1f),
+            suspectHpFraction = (suspectHp / effectiveSuspectMaxHp).coerceIn(0f, 1f),
             distanceMeters = ((suspectZ - playerZ).coerceAtLeast(0f)).toInt(),
             nitroFraction = nitroCharge,
             nitroActive = nitroActive,

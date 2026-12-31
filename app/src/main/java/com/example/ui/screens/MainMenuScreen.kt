@@ -1,5 +1,11 @@
 package com.example.ui.screens
 
+import androidx.compose.animation.animateColor
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -36,7 +42,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -52,6 +57,7 @@ import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.example.R
@@ -93,8 +99,16 @@ fun MainMenuScreen(
     val nextMissionNum = snapshot.profile.highestUnlockedMission.coerceIn(1, MissionsCatalog.allMissions.size)
     val nextMission = MissionsCatalog.getMission(nextMissionNum)
 
+    val sirenTransition = rememberInfiniteTransition(label = "menu_siren_rim")
+    val rimGlow by sirenTransition.animateColor(
+        initialValue = SirenRed.copy(alpha = 0.85f),
+        targetValue = PoliceBlue.copy(alpha = 0.85f),
+        animationSpec = infiniteRepeatable(tween(520, easing = LinearEasing), RepeatMode.Reverse),
+        label = "cta_rim",
+    )
+
     val previewPainter = if (LocalInspectionMode.current) {
-        painterResource(R.drawable.img_menu_backdrop_1798593501588)
+        painterResource(R.drawable.img_hero_menu_v2_1798687086978)
     } else {
         null
     }
@@ -105,7 +119,7 @@ fun MainMenuScreen(
             .background(MidnightAsphalt),
     ) {
         AsyncImage(
-            model = R.drawable.img_menu_backdrop_1798593501588,
+            model = R.drawable.img_hero_menu_v2_1798687086978,
             contentDescription = null,
             placeholder = previewPainter,
             error = previewPainter,
@@ -113,13 +127,16 @@ fun MainMenuScreen(
             modifier = Modifier.fillMaxSize(),
         )
 
+        // Leave upper-middle poster area vivid and unobstructed to showcase Benz Elegance, Samand LX & Milad Tower
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .background(
                     Brush.verticalGradient(
-                        0.0f to MidnightAsphalt.copy(alpha = 0.78f),
-                        0.4f to MidnightAsphalt.copy(alpha = 0.65f),
+                        0.0f to MidnightAsphalt.copy(alpha = 0.72f),
+                        0.18f to MidnightAsphalt.copy(alpha = 0.14f),
+                        0.46f to Color.Transparent,
+                        0.66f to MidnightAsphalt.copy(alpha = 0.74f),
                         1.0f to MidnightAsphalt.copy(alpha = 0.96f),
                     ),
                 ),
@@ -131,65 +148,80 @@ fun MainMenuScreen(
                 .statusBarsPadding()
                 .navigationBarsPadding()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 18.dp, vertical = 14.dp),
+                .padding(horizontal = 16.dp, vertical = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.SpaceBetween,
         ) {
+            // Compact floating top header
             Column(modifier = Modifier.widthIn(max = 640.dp)) {
-                // Header
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        val avatarPreview = if (LocalInspectionMode.current) {
-                            painterResource(R.drawable.img_officer_avatar_1798653031351)
-                        } else {
-                            null
-                        }
-                        AsyncImage(
-                            model = R.drawable.img_officer_avatar_1798653031351,
-                            contentDescription = "سروان کیانی",
-                            placeholder = avatarPreview,
-                            error = avatarPreview,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier
-                                .size(52.dp)
-                                .clip(CircleShape)
-                                .border(2.dp, PersianGold, CircleShape),
-                        )
-                        Column {
-                            Text(
-                                text = stringResource(R.string.app_name),
-                                style = MaterialTheme.typography.displayMedium,
-                                color = TextPrimary,
-                            )
-                            Text(
-                                text = "دستگیری‌ها: ${formatPersianNumber(snapshot.profile.totalArrests)}  •  مرحله ${formatPersianNumber(nextMissionNum)} از ۳۰",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = ElectricCyan,
-                            )
-                        }
-                    }
-                    CoinBadge(coins = snapshot.profile.coins)
-                }
-
-                Spacer(Modifier.height(10.dp))
-                SirenAccentStrip()
-                Spacer(Modifier.height(14.dp))
-
-                // Active Patrol Unit Showcase Card
                 Surface(
-                    shape = RoundedCornerShape(22.dp),
-                    color = DeepNavySurface.copy(alpha = 0.92f),
+                    shape = RoundedCornerShape(20.dp),
+                    color = MidnightAsphalt.copy(alpha = 0.58f),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .border(1.dp, PoliceBlue.copy(alpha = 0.55f), RoundedCornerShape(22.dp)),
+                        .border(1.dp, ElectricCyan.copy(alpha = 0.35f), RoundedCornerShape(20.dp)),
                 ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            val avatarPreview = if (LocalInspectionMode.current) {
+                                painterResource(R.drawable.img_officer_avatar_1798653031351)
+                            } else {
+                                null
+                            }
+                            AsyncImage(
+                                model = R.drawable.img_officer_avatar_1798653031351,
+                                contentDescription = "سروان کیانی",
+                                placeholder = avatarPreview,
+                                error = avatarPreview,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier
+                                    .size(46.dp)
+                                    .clip(CircleShape)
+                                    .border(2.dp, PersianGold, CircleShape),
+                            )
+                            Column {
+                                Text(
+                                    text = stringResource(R.string.app_name),
+                                    style = MaterialTheme.typography.headlineMedium,
+                                    fontWeight = FontWeight.Black,
+                                    color = TextPrimary,
+                                )
+                                Text(
+                                    text = "دستگیری: ${formatPersianNumber(snapshot.profile.totalArrests)} • مرحله ${formatPersianNumber(nextMissionNum)} از ۳۰",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = ElectricCyan,
+                                )
+                            }
+                        }
+                        CoinBadge(coins = snapshot.profile.coins)
+                    }
+                }
+                Spacer(Modifier.height(6.dp))
+                SirenAccentStrip(modifier = Modifier.clip(RoundedCornerShape(3.dp)))
+            }
+
+            // Open showcase window so the hero artwork (Benz Elegance & Samand LX) commands attention!
+            Spacer(Modifier.height(210.dp))
+
+            // Sleek lower control deck
+            Column(modifier = Modifier.widthIn(max = 640.dp)) {
+                Surface(
+                    shape = RoundedCornerShape(22.dp),
+                    color = DeepNavySurface.copy(alpha = 0.86f),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .border(1.5.dp, rimGlow, RoundedCornerShape(22.dp)),
+                ) {
+                    Column(modifier = Modifier.padding(14.dp)) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically,
@@ -202,12 +234,13 @@ fun MainMenuScreen(
                                 )
                                 Text(
                                     text = selectedVehicle.def.nameFa,
-                                    style = MaterialTheme.typography.headlineMedium,
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.Bold,
                                     color = TextPrimary,
                                 )
                                 Text(
-                                    text = "مأموریت فعلی: ${nextMission.titleFa}",
-                                    style = MaterialTheme.typography.bodyMedium,
+                                    text = nextMission.titleFa,
+                                    style = MaterialTheme.typography.bodySmall,
                                     color = TextSecondary,
                                 )
                             }
@@ -217,12 +250,12 @@ fun MainMenuScreen(
                                 isSupercar = selectedVehicle.def.id == "raad_kavir_gt" || selectedVehicle.def.id == "simorgh_phantom_x",
                                 vehicleId = selectedVehicle.def.id,
                                 modifier = Modifier
-                                    .width(126.dp)
-                                    .height(72.dp),
+                                    .width(118.dp)
+                                    .height(64.dp),
                             )
                         }
 
-                        Spacer(Modifier.height(12.dp))
+                        Spacer(Modifier.height(10.dp))
 
                         Button(
                             onClick = { onStartQuickMission(nextMissionNum) },
@@ -241,14 +274,14 @@ fun MainMenuScreen(
                             Text(
                                 text = stringResource(R.string.menu_start_game),
                                 style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
                             )
                         }
                     }
                 }
 
-                Spacer(Modifier.height(14.dp))
+                Spacer(Modifier.height(10.dp))
 
-                // Main Menu Navigation Grid (2-column pairs for clean visual rhythm)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -264,7 +297,7 @@ fun MainMenuScreen(
                     )
                     ArcadeActionTile(
                         title = stringResource(R.string.menu_garage),
-                        subtitle = "۶ خودروی پلیس",
+                        subtitle = "سمند، بنز و ۶ خودرو",
                         icon = Icons.Filled.DirectionsCar,
                         accent = PoliceBlue,
                         testTag = "menu_garage_button",
@@ -273,7 +306,7 @@ fun MainMenuScreen(
                     )
                 }
 
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(8.dp))
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -299,7 +332,7 @@ fun MainMenuScreen(
                     )
                 }
 
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(8.dp))
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),

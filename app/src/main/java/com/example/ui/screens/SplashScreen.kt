@@ -4,6 +4,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -35,6 +36,7 @@ import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
@@ -53,7 +55,7 @@ fun SplashScreen(onFinished: () -> Unit) {
     val progress = remember { Animatable(0f) }
     val titleAlpha = remember { Animatable(0f) }
     val previewPainter = if (LocalInspectionMode.current) {
-        painterResource(R.drawable.img_splash_hero_1798593501983)
+        painterResource(R.drawable.img_hero_menu_v2_1798687086978)
     } else {
         null
     }
@@ -77,7 +79,7 @@ fun SplashScreen(onFinished: () -> Unit) {
             .testTag("splash_screen"),
     ) {
         AsyncImage(
-            model = R.drawable.img_splash_hero_1798593501983,
+            model = R.drawable.img_hero_menu_v2_1798687086978,
             contentDescription = stringResource(R.string.app_name),
             placeholder = previewPainter,
             error = previewPainter,
@@ -85,14 +87,16 @@ fun SplashScreen(onFinished: () -> Unit) {
             modifier = Modifier.fillMaxSize(),
         )
 
+        // Minimal top & bottom vignette so the Benz Elegance & Samand LX hero art shines brightly in the center
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .background(
                     Brush.verticalGradient(
-                        0.0f to MidnightAsphalt.copy(alpha = 0.72f),
-                        0.45f to Color.Transparent,
-                        0.75f to MidnightAsphalt.copy(alpha = 0.78f),
+                        0.0f to MidnightAsphalt.copy(alpha = 0.62f),
+                        0.26f to Color.Transparent,
+                        0.72f to Color.Transparent,
+                        0.90f to MidnightAsphalt.copy(alpha = 0.80f),
                         1.0f to MidnightAsphalt.copy(alpha = 0.96f),
                     ),
                 ),
@@ -103,7 +107,7 @@ fun SplashScreen(onFinished: () -> Unit) {
                 .fillMaxSize()
                 .statusBarsPadding()
                 .navigationBarsPadding()
-                .padding(horizontal = 24.dp, vertical = 28.dp)
+                .padding(horizontal = 24.dp, vertical = 22.dp)
                 .alpha(titleAlpha.value),
             verticalArrangement = Arrangement.SpaceBetween,
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -111,19 +115,21 @@ fun SplashScreen(onFinished: () -> Unit) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Surface(
                     shape = RoundedCornerShape(50),
-                    color = SirenRed.copy(alpha = 0.88f),
+                    color = SirenRed.copy(alpha = 0.92f),
+                    modifier = Modifier.border(1.dp, PersianGold.copy(alpha = 0.7f), RoundedCornerShape(50)),
                 ) {
                     Text(
-                        text = "TAAGHIB DAGH • نسخه بزرگراهی",
+                        text = "گشت بزرگراه • سمند و بنز الگانس",
                         style = MaterialTheme.typography.labelLarge,
                         color = TextPrimary,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
                     )
                 }
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(10.dp))
                 Text(
                     text = stringResource(R.string.app_name),
                     style = MaterialTheme.typography.displayLarge,
+                    fontWeight = FontWeight.Black,
                     color = TextPrimary,
                     textAlign = TextAlign.Center,
                 )
@@ -139,18 +145,22 @@ fun SplashScreen(onFinished: () -> Unit) {
                 modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                SirenAccentStrip(modifier = Modifier.clip(RoundedCornerShape(4.dp)))
-                Spacer(Modifier.height(14.dp))
+                SirenAccentStrip(
+                    modifier = Modifier
+                        .fillMaxWidth(0.84f)
+                        .clip(RoundedCornerShape(4.dp)),
+                )
+                Spacer(Modifier.height(12.dp))
                 LinearProgressIndicator(
                     progress = { progress.value },
                     color = ElectricCyan,
-                    trackColor = MidnightAsphalt.copy(alpha = 0.8f),
+                    trackColor = MidnightAsphalt.copy(alpha = 0.78f),
                     modifier = Modifier
-                        .fillMaxWidth(0.76f)
+                        .fillMaxWidth(0.80f)
                         .height(8.dp)
                         .clip(RoundedCornerShape(4.dp)),
                 )
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(8.dp))
                 Text(
                     text = "در حال آماده‌سازی واحد گشت... (برای ورود لمس کنید)",
                     style = MaterialTheme.typography.bodyMedium,

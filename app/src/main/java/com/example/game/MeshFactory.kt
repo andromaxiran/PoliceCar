@@ -239,56 +239,109 @@ object MeshFactory {
         }
 
         if (isBenz) {
-            b.addBox(0f, cabinBaseY, -0.18f, bodyWidth - 0.12f, 0.035f, 2.26f, 0.86f, 0.90f, 0.95f)
-            b.addBox(0f, deckY + 0.10f, carLength * 0.45f, 0.04f, 0.10f, 0.04f, 0.92f, 0.95f, 1.0f)
-            b.addBox(0f, deckY + 0.15f, carLength * 0.45f, 0.09f, 0.06f, 0.02f, 0.95f, 0.97f, 1.0f)
+            // Signature W211 Elegance chrome beltline, door trim strips & chrome door handles
+            b.addBox(0f, cabinBaseY, -0.18f, bodyWidth - 0.12f, 0.04f, 2.28f, 0.88f, 0.92f, 0.97f)
+            b.addBox(-bodyWidth * 0.5f - 0.012f, 0.36f, -0.04f, 0.025f, 0.032f, 2.48f, 0.90f, 0.94f, 0.98f)
+            b.addBox(bodyWidth * 0.5f + 0.012f, 0.36f, -0.04f, 0.025f, 0.032f, 2.48f, 0.90f, 0.94f, 0.98f)
+            // Chrome door handles (front & rear)
+            for (hz in floatArrayOf(0.28f, -0.58f)) {
+                b.addBox(-bodyWidth * 0.5f - 0.018f, 0.58f, hz, 0.03f, 0.04f, 0.18f, 0.92f, 0.95f, 1.0f)
+                b.addBox(bodyWidth * 0.5f + 0.018f, 0.58f, hz, 0.03f, 0.04f, 0.18f, 0.92f, 0.95f, 1.0f)
+            }
+            // Upright freestanding Mercedes 3-point star hood ornament pedestal
+            b.addBox(0f, deckY + 0.10f, carLength * 0.45f, 0.045f, 0.11f, 0.045f, 0.94f, 0.97f, 1.0f)
+            b.addBox(0f, deckY + 0.16f, carLength * 0.45f, 0.11f, 0.075f, 0.025f, 0.98f, 0.99f, 1.0f)
+        } else if (isSamand) {
+            // Iconic Iranian Samand LX side body molding & sculpted power-dome hood ridge
+            b.addBox(-bodyWidth * 0.5f - 0.012f, 0.37f, -0.04f, 0.03f, 0.055f, 2.42f, 0.12f, 0.14f, 0.18f)
+            b.addBox(bodyWidth * 0.5f + 0.012f, 0.37f, -0.04f, 0.03f, 0.055f, 2.42f, 0.12f, 0.14f, 0.18f)
+            b.addBox(0f, deckY + 0.05f, carLength * 0.25f, 0.68f, 0.04f, 1.18f, br * 0.96f, bg * 0.96f, bb * 0.96f)
         }
 
-        // Side Mirrors
+        // Side Mirrors (integrated indicator strip on Benz Elegance)
         val mirrorY = cabinBaseY + 0.06f
         b.addBox(-bodyWidth * 0.5f - 0.10f, mirrorY, 0.45f, 0.20f, 0.11f, 0.14f, br, bg, bb)
         b.addBox(bodyWidth * 0.5f + 0.10f, mirrorY, 0.45f, 0.20f, 0.11f, 0.14f, br, bg, bb)
+        if (isBenz) {
+            b.addBox(-bodyWidth * 0.5f - 0.11f, mirrorY, 0.52f, 0.18f, 0.03f, 0.02f, 1.0f, 0.85f, 0.25f)
+            b.addBox(bodyWidth * 0.5f + 0.11f, mirrorY, 0.52f, 0.18f, 0.03f, 0.02f, 1.0f, 0.85f, 0.25f)
+        }
 
-        // Multi-module Roof Police Siren Lightbar
+        // Multi-module Roof Police Siren Lightbar with bright white center strobe
         val barY = roofY + 0.11f
-        b.addBox(-0.46f, roofY + 0.05f, -0.22f, 0.14f, 0.06f, 0.22f, 0.78f, 0.82f, 0.88f)
-        b.addBox(0.46f, roofY + 0.05f, -0.22f, 0.14f, 0.06f, 0.22f, 0.78f, 0.82f, 0.88f)
-        b.addBox(-0.36f, barY, -0.22f, 0.46f, 0.12f, 0.28f, 1.15f, 0.12f, 0.20f)
-        b.addBox(0f, barY, -0.22f, 0.28f, 0.10f, 0.28f, 0.95f, 0.98f, 1.0f)
-        b.addBox(0.36f, barY, -0.22f, 0.46f, 0.12f, 0.28f, 0.12f, 0.58f, 1.18f)
+        b.addBox(-0.46f, roofY + 0.05f, -0.22f, 0.14f, 0.06f, 0.22f, 0.80f, 0.84f, 0.90f)
+        b.addBox(0.46f, roofY + 0.05f, -0.22f, 0.14f, 0.06f, 0.22f, 0.80f, 0.84f, 0.90f)
+        b.addBox(-0.37f, barY, -0.22f, 0.48f, 0.13f, 0.29f, 1.25f, 0.12f, 0.20f)
+        b.addBox(0f, barY, -0.22f, 0.26f, 0.11f, 0.29f, 1.05f, 1.08f, 1.12f)
+        b.addBox(0.37f, barY, -0.22f, 0.48f, 0.13f, 0.29f, 0.12f, 0.62f, 1.25f)
 
         // Front Grille & Headlights
         val frontZ = carLength * 0.5f + 0.01f
         if (isBenz) {
-            b.addBox(0f, 0.43f, frontZ, 0.74f, 0.24f, 0.05f, 0.75f, 0.80f, 0.86f)
-            b.addBox(0f, 0.43f, frontZ + 0.02f, 0.64f, 0.04f, 0.02f, 0.92f, 0.95f, 1.0f)
-            b.addBox(-0.62f, 0.44f, frontZ, 0.34f, 0.15f, 0.05f, 1.10f, 1.02f, 0.86f)
-            b.addBox(0.62f, 0.44f, frontZ, 0.34f, 0.15f, 0.05f, 1.10f, 1.02f, 0.86f)
+            // W211 Multi-slat tall chrome radiator grille
+            b.addBox(0f, 0.44f, frontZ, 0.72f, 0.28f, 0.06f, 0.18f, 0.21f, 0.25f)
+            b.addBox(0f, 0.44f, frontZ + 0.02f, 0.74f, 0.30f, 0.02f, 0.86f, 0.90f, 0.96f)
+            for (sy in floatArrayOf(0.51f, 0.44f, 0.37f)) {
+                b.addBox(0f, sy, frontZ + 0.032f, 0.66f, 0.025f, 0.02f, 0.94f, 0.96f, 1.0f)
+            }
+            b.addBox(0f, 0.44f, frontZ + 0.035f, 0.035f, 0.28f, 0.02f, 0.96f, 0.98f, 1.0f)
+            // Signature W211 Quad Oval Clear-Lens Headlamps (outer large + inner small)
+            b.addBox(-0.68f, 0.45f, frontZ, 0.20f, 0.18f, 0.06f, 1.18f, 1.12f, 0.96f)
+            b.addBox(-0.48f, 0.44f, frontZ + 0.005f, 0.14f, 0.13f, 0.06f, 1.15f, 1.06f, 0.86f)
+            b.addBox(0.68f, 0.45f, frontZ, 0.20f, 0.18f, 0.06f, 1.18f, 1.12f, 0.96f)
+            b.addBox(0.48f, 0.44f, frontZ + 0.005f, 0.14f, 0.13f, 0.06f, 1.15f, 1.06f, 0.86f)
+            // Lower chrome bumper insert strip & twin fog lamps
+            b.addBox(0f, 0.24f, frontZ + 0.015f, bodyWidth - 0.16f, 0.035f, 0.03f, 0.88f, 0.92f, 0.96f)
+            b.addBox(-0.66f, 0.22f, frontZ + 0.01f, 0.16f, 0.08f, 0.04f, 1.10f, 0.98f, 0.72f)
+            b.addBox(0.66f, 0.22f, frontZ + 0.01f, 0.16f, 0.08f, 0.04f, 1.10f, 0.98f, 0.72f)
         } else {
-            b.addBox(0f, 0.41f, frontZ, 0.76f, 0.18f, 0.04f, 0.12f, 0.14f, 0.18f)
-            if (isSamand) b.addBox(0f, 0.41f, frontZ + 0.02f, 0.66f, 0.03f, 0.02f, 0.80f, 0.84f, 0.90f)
-            b.addBox(-0.60f, 0.44f, frontZ, 0.34f, 0.13f, 0.04f, 1.10f, 1.02f, 0.84f)
-            b.addBox(0.60f, 0.44f, frontZ, 0.34f, 0.13f, 0.04f, 1.10f, 1.02f, 0.84f)
+            b.addBox(0f, 0.41f, frontZ, 0.76f, 0.18f, 0.04f, 0.11f, 0.13f, 0.17f)
+            if (isSamand) {
+                // Wide horizontal Samand LX nose bar & chrome badge
+                b.addBox(0f, 0.41f, frontZ + 0.02f, 0.74f, 0.04f, 0.025f, 0.88f, 0.91f, 0.96f)
+                b.addBox(0f, 0.41f, frontZ + 0.032f, 0.11f, 0.10f, 0.02f, 0.95f, 0.96f, 1.0f)
+                // Recessed rectangular headlamps + amber corners
+                b.addBox(-0.56f, 0.44f, frontZ, 0.30f, 0.14f, 0.05f, 1.14f, 1.06f, 0.88f)
+                b.addBox(0.56f, 0.44f, frontZ, 0.30f, 0.14f, 0.05f, 1.14f, 1.06f, 0.88f)
+                b.addBox(-0.74f, 0.44f, frontZ, 0.09f, 0.14f, 0.05f, 1.08f, 0.65f, 0.12f)
+                b.addBox(0.74f, 0.44f, frontZ, 0.09f, 0.14f, 0.05f, 1.08f, 0.65f, 0.12f)
+            } else {
+                b.addBox(-0.60f, 0.44f, frontZ, 0.34f, 0.13f, 0.04f, 1.10f, 1.02f, 0.84f)
+                b.addBox(0.60f, 0.44f, frontZ, 0.34f, 0.13f, 0.04f, 1.10f, 1.02f, 0.84f)
+            }
             b.addBox(-0.64f, 0.25f, frontZ, 0.18f, 0.07f, 0.04f, 1.0f, 0.72f, 0.15f)
             b.addBox(0.64f, 0.25f, frontZ, 0.18f, 0.07f, 0.04f, 1.0f, 0.72f, 0.15f)
         }
 
-        // Rear Fascia + Taillights + Iranian Police Plate + Dual Exhausts
+        // Rear Fascia + Taillights + Iranian Police Plate + Chrome Trim + Dual Exhausts
         val rearZ = -carLength * 0.5f - 0.015f
-        b.addBox(-0.64f, 0.48f, rearZ, 0.44f, 0.14f, 0.06f, 1.18f, 0.12f, 0.12f)
-        b.addBox(0.64f, 0.48f, rearZ, 0.44f, 0.14f, 0.06f, 1.18f, 0.12f, 0.12f)
-        b.addBox(-0.76f, 0.53f, rearZ - 0.01f, 0.16f, 0.05f, 0.05f, 1.0f, 0.65f, 0.10f)
-        b.addBox(0.76f, 0.53f, rearZ - 0.01f, 0.16f, 0.05f, 0.05f, 1.0f, 0.65f, 0.10f)
-        b.addBox(0f, 0.54f, rearZ, 0.62f, 0.04f, 0.04f, 0.85f, 0.88f, 0.94f)
-        b.addBox(0f, cabinBaseY + 0.06f, -carLength * 0.28f, 0.44f, 0.04f, 0.06f, 1.15f, 0.12f, 0.12f)
+        if (isBenz) {
+            // Wide sculpted W211 triangular LED taillamps + chrome trunk lip
+            b.addBox(-0.66f, 0.49f, rearZ, 0.48f, 0.17f, 0.06f, 1.24f, 0.10f, 0.12f)
+            b.addBox(0.66f, 0.49f, rearZ, 0.48f, 0.17f, 0.06f, 1.24f, 0.10f, 0.12f)
+            b.addBox(-0.66f, 0.51f, rearZ - 0.01f, 0.32f, 0.04f, 0.05f, 1.08f, 0.98f, 0.98f)
+            b.addBox(0.66f, 0.51f, rearZ - 0.01f, 0.32f, 0.04f, 0.05f, 1.08f, 0.98f, 0.98f)
+            b.addBox(0f, 0.56f, rearZ, 0.78f, 0.035f, 0.04f, 0.92f, 0.95f, 1.0f)
+        } else {
+            b.addBox(-0.64f, 0.48f, rearZ, 0.44f, 0.14f, 0.06f, 1.18f, 0.12f, 0.12f)
+            b.addBox(0.64f, 0.48f, rearZ, 0.44f, 0.14f, 0.06f, 1.18f, 0.12f, 0.12f)
+            b.addBox(-0.76f, 0.53f, rearZ - 0.01f, 0.16f, 0.05f, 0.05f, 1.0f, 0.65f, 0.10f)
+            b.addBox(0.76f, 0.53f, rearZ - 0.01f, 0.16f, 0.05f, 0.05f, 1.0f, 0.65f, 0.10f)
+            b.addBox(0f, 0.54f, rearZ, 0.62f, 0.04f, 0.04f, 0.85f, 0.88f, 0.94f)
+        }
+        b.addBox(0f, cabinBaseY + 0.06f, -carLength * 0.28f, 0.46f, 0.045f, 0.06f, 1.22f, 0.12f, 0.12f)
 
-        // Iranian Police License Plate
+        // Iranian Police License Plate (white with blue IR edge)
         b.addBox(0f, 0.37f, rearZ - 0.01f, 0.48f, 0.12f, 0.04f, 0.96f, 0.97f, 0.99f)
         b.addBox(0.19f, 0.37f, rearZ - 0.015f, 0.09f, 0.12f, 0.04f, 0.10f, 0.38f, 0.92f)
 
-        b.addBox(0f, 0.22f, rearZ, bodyWidth + 0.03f, 0.18f, 0.12f, 0.13f, 0.15f, 0.19f)
-        b.addBox(-0.48f, 0.18f, rearZ - 0.06f, 0.15f, 0.10f, 0.12f, 0.78f, 0.83f, 0.90f)
-        b.addBox(0.48f, 0.18f, rearZ - 0.06f, 0.15f, 0.10f, 0.12f, 0.78f, 0.83f, 0.90f)
+        // Dark rear diffuser + dual chrome exhaust tips
+        b.addBox(0f, 0.22f, rearZ, bodyWidth + 0.03f, 0.18f, 0.12f, 0.12f, 0.14f, 0.18f)
+        if (isBenz) {
+            b.addBox(0f, 0.29f, rearZ - 0.05f, bodyWidth - 0.16f, 0.03f, 0.04f, 0.88f, 0.92f, 0.96f)
+        }
+        b.addBox(-0.48f, 0.18f, rearZ - 0.06f, 0.16f, 0.10f, 0.12f, 0.86f, 0.90f, 0.96f)
+        b.addBox(0.48f, 0.18f, rearZ - 0.06f, 0.16f, 0.10f, 0.12f, 0.86f, 0.90f, 0.96f)
 
         if (hasSpoiler) {
             val spY = deckY + 0.22f
